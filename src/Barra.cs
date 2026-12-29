@@ -108,7 +108,7 @@ namespace Shoreglass
             Content = todo;
             SourceInitialized += delegate
             {
-                mango = Ui.SinFoco(this);
+                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(); Animar(); } });
                 Rueda.Atender(mango, delegate { return mon; }, delegate(int v) { if (foco < 0 || piezas[foco].T != Tipo.Sistema) return false; Sonido.Mover(v > 0 ? 2 : -2); return true; });
             };
             Closed += delegate { cerrada = true; Lugar.Pedir(mango, mon, 0); CerrarAbierto(); foreach (var g in listos.Values.ToList()) Olvidar(g); CompositionTarget.Rendering -= Cuadro; };
@@ -408,6 +408,21 @@ namespace Shoreglass
 
         bool EnPantalla { get { return Visible_ || baja.Y < Fuera; } }
         double Fuera { get { return tAlto + tMargen + M(8); } }
+
+        internal void Reparar() { if (cerrada) return; Blindaje.Volver(this, mango); Ubicar(); Animar(); }
+
+        // Qué tiene mal, si tiene algo. Mira la ventana de verdad, no lo que la barra cree.
+        internal string Falla()
+        {
+            if (cerrada || mango == IntPtr.Zero || !Nativo.IsWindow(mango)) return "sin ventana";
+            if (Nativo.IsIconic(mango)) return "minimizada";
+            if (!Nativo.IsWindowVisible(mango)) return "escondida";
+            if (piezas.Count == 0) return "vacía";
+            if (!Visible_ || (DateTime.Now - aparecio).TotalMilliseconds < 1500) return "";
+            Rectangulo r;
+            if (!Nativo.GetWindowRect(mango, out r) || r.Izq > zona.Izq + 4 || r.Der < zona.Der - 4 || r.Arr > zona.Arr + 4 || r.Aba < mon.Aba - 4) return "fuera de lugar";
+            return baja.Y > Fuera / 2 ? "no termina de subir" : "";
+        }
 
         void Ubicar()
         {

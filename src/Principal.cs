@@ -248,6 +248,7 @@ namespace Shoreglass
             if (n >= 0 && otras.Count > 0) otras.RemoveWhere(k => !Nativo.Apretada(k));
             // Primero los demás: si otro programa se queda con la tecla (uno que la manda a otra PC, o que bloquea el teclado), para este no existió.
             IntPtr r = CallNextHookEx(IntPtr.Zero, n, w, l);
+            if (Salud.Colgada) { apretada = sola = false; return r; }           // no va a contestar nadie: que las atienda Windows
             if (n >= 0 && r == IntPtr.Zero && Volumen(Marshal.ReadInt32(l), w.ToInt32() == 0x100 || w.ToInt32() == 0x104)) return (IntPtr)1;
             if (n >= 0 && r == IntPtr.Zero && Captura(Marshal.ReadInt32(l), w.ToInt32() == 0x100 || w.ToInt32() == 0x104)) return (IntPtr)1;
             if (n >= 0 && (Activa || ConPorta) && Tecla(Marshal.ReadInt32(l), w.ToInt32() == 0x100 || w.ToInt32() == 0x104, r != IntPtr.Zero)) return (IntPtr)1;
@@ -353,7 +354,8 @@ namespace Shoreglass
             // Solo con el mouse quieto: armar un panel lleva más que un cuadro.
             var estaba = new Punto(); int veces = 0;
             Cada(900, delegate { Punto m = Nativo.LeerMouse(); bool quieto = m.X == estaba.X && m.Y == estaba.Y; estaba = m; if (!quieto && ++veces < 12) return; veces = 0; if (!Ui.MenuAbierto && !Todas.Abierta && !Capturas.Ocupada && Barras.All(b => b.Tranquila)) foreach (var b in Barras.ToList()) if (b.Alistar()) break; });
-            Cada(2000, delegate { if (OcultarLaDeWindows && Ajustes.Barra) BarraDeWindows.MantenerOculta(); Repasar(); Lugar.Revisar(); });      // red de seguridad, por si se pierde un aviso
+            Cada(1000, delegate { Salud.Mirar(this); });
+            Cada(2000, delegate { if (OcultarLaDeWindows && Ajustes.Barra && !Salud.Rendida) BarraDeWindows.MantenerOculta(); Repasar(); Lugar.Revisar(); });      // red de seguridad, por si se pierde un aviso
             if (OcultarLaDeWindows && Ajustes.Barra) BarraDeWindows.MantenerOculta();
             Cada(400, delegate { if (Barras.Any(b => b.Visible_)) LeerIdioma(); });
             Cada(5000, delegate { if (Barras.Any(b => b.Visible_)) Sonido.Refrescar(); });      // Windows avisa los cambios; esto es la red de seguridad, en otro hilo
@@ -394,8 +396,9 @@ namespace Shoreglass
         // Con la barra apagada, la tecla Windows, sus combinaciones y el volumen vuelven a ser los de Windows.
         internal void Teclas()
         {
-            TeclaWindows.Activa = Ajustes.Barra && Ajustes.TeclaWindows;
-            TeclaWindows.DeVolumen = !Ajustes.Barra ? (Action<int>)null : delegate(int q) { d.BeginInvoke((Action)delegate { VolumenPorTecla(q); }, DispatcherPriority.Send); };
+            bool si = Ajustes.Barra && !Salud.Rendida;
+            TeclaWindows.Activa = si && Ajustes.TeclaWindows;
+            TeclaWindows.DeVolumen = !si ? (Action<int>)null : delegate(int q) { d.BeginInvoke((Action)delegate { VolumenPorTecla(q); }, DispatcherPriority.Send); };
         }
 
         // Los íconos de los programas los recibe esta barra solo si está. Apagada, queda un ícono propio al lado del reloj de Windows para volver.
@@ -525,6 +528,7 @@ namespace Shoreglass
             bool cerca = false, alguna = false;
             while (true)
             {
+                Salud.Raton = Environment.TickCount;
                 Thread.Sleep(cerca ? 4 : quieto > 50 ? 16 : 8);
                 Punto p = Nativo.LeerMouse();
                 bool igual = p.X == antes.X && p.Y == antes.Y;
@@ -638,6 +642,9 @@ namespace Shoreglass
                 Lugar.Pedir(b.Mango, b.Monitor.Total, b.Reserva);
             }
         }
+
+        // Tira las barras y las arma otra vez.
+        internal void Rearmar() { pantallas = new List<Pantalla>(); Repasar(); }
 
         internal void Repasar()
         {
@@ -818,7 +825,7 @@ namespace Shoreglass
             if (a.Length == 2 && a[0] == "--guardia")
             {
                 // Copia que reserva el lugar de la barra fija y espera: si la barra muere, devuelve la de Windows.
-                try { Lugar.Servir(Process.GetProcessById(int.Parse(a[1]))); } catch { }
+                try { var de = Process.GetProcessById(int.Parse(a[1])); Task.Run(delegate { Ui.Probar(delegate { Salud.Cuidar(de, BarraDeWindows.Mostrar); }); }); Lugar.Servir(de); } catch { }
                 Mutex m;
                 if (Instalador.Cambiando) return 0;
                 if (Mutex.TryOpenExisting(Instalador.Nombre("unica"), out m)) m.Dispose();

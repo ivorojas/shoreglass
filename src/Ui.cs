@@ -63,7 +63,7 @@ namespace Shoreglass
         public static void Subir(Window w, double cuanto) { w.BeginAnimation(Window.TopProperty, new System.Windows.Media.Animation.DoubleAnimation(w.Top + cuanto, w.Top, TimeSpan.FromMilliseconds(170)) { FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop, EasingFunction = new System.Windows.Media.Animation.CubicEase() }); }
 
         // Ventana que recibe clics sin robarle el foco a lo que estás usando.
-        public static IntPtr SinFoco(Window w)
+        public static IntPtr SinFoco(Window w, Action alVolver = null)
         {
             IntPtr h = new WindowInteropHelper(w).Handle;
             Nativo.SetWindowLong(h, -20, Nativo.GetWindowLong(h, -20) | 0x8000000 | 0x80);
@@ -72,6 +72,7 @@ namespace Shoreglass
                 if (m == 0x21) { ok = true; return (IntPtr)3; }
                 return IntPtr.Zero;
             });
+            Blindaje.Blindar(w, h, alVolver);
             return h;
         }
 
@@ -238,6 +239,7 @@ namespace Shoreglass
                 if (!conFoco) { Mango = Ui.SinFoco(this); return; }
                 Mango = new WindowInteropHelper(this).Handle;
                 Nativo.SetWindowLong(Mango, -20, Nativo.GetWindowLong(Mango, -20) | 0x80);
+                Blindaje.Blindar(this, Mango);
             };
             Closed += delegate { mira.Stop(); if (Presente) { Presente = false; Avisar(AlCerrar); } };
         }

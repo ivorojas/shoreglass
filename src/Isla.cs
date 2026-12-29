@@ -96,7 +96,7 @@ namespace Shoreglass
             Content = todo;
             SourceInitialized += delegate
             {
-                mango = Ui.SinFoco(this);
+                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(Es != Modo.Nada); Rehacer(); } });
                 Atravesar(true);
             };
             Musica.Cambio += AlMusica; Avisos.Cambio += AlAviso; Comun += AlComun; Apps.IconoListo += AlIcono;
