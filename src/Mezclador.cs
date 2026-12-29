@@ -140,7 +140,7 @@ namespace Shoreglass
                     if (l.GetSession(j, out s) != 0 || s.GetState(out estado) != 0 || estado == 2) continue;         // 2: ese programa ya se cerró
                     s.GetProcessId(out pid);
                     AppSonido a;
-                    if (s.IsSystemSoundsSession() == 0) a = new AppSonido { Clave = DeWindows, Nombre = "Sonidos de Windows" };
+                    if (s.IsSystemSoundsSession() == 0) a = new AppSonido { Clave = DeWindows, Nombre = Tr.E("Sonidos de Windows", "Windows sounds") };
                     else if (pid == 0 || pid == yo) continue;
                     else { vivos.Add(pid); a = Quien(pid); }
                     if (a != null) f(a.Clave, a, (IVolumenSesion)s, estado == 1);

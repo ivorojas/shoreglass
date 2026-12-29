@@ -59,7 +59,7 @@ namespace Shoreglass
         {
             lugares = n; columnas = col;
             var d = new DockPanel();
-            var t = Ui.Texto("Íconos ocultos", 14.5, true);
+            var t = Ui.Texto(Tr.E("Íconos ocultos", "Hidden icons"), 14.5, true);
             t.Height = Cabeza; t.Padding = new Thickness(0, 18, 0, 0); t.HorizontalAlignment = HorizontalAlignment.Center;
             DockPanel.SetDock(t, Dock.Top);
             d.Children.Add(t);
@@ -121,7 +121,7 @@ namespace Shoreglass
                 }
                 donde[i] = va;
             }
-            if (caja.Children.Count == 0) caja.Children.Add(new TextBlock { Text = Bandeja.ALaVista().Count > 0 ? "Los tenés todos en la barra." : "No hay programas en segundo plano.", Foreground = Ui.Blanco(170), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center });
+            if (caja.Children.Count == 0) caja.Children.Add(new TextBlock { Text = Bandeja.ALaVista().Count > 0 ? Tr.E("Los tenés todos en la barra.", "They are all on the bar.") : Tr.E("No hay programas en segundo plano.", "No programs in the background."), Foreground = Ui.Blanco(170), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center });
         }
 
         protected override bool PuedeCambiar { get { return !Traslado.Activo; } }

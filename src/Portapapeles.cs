@@ -123,7 +123,7 @@ namespace Shoreglass
             get
             {
                 if (plano != null) return plano;
-                string s = Que == Clase.Imagen ? "imagen foto captura " + W + "x" + H : Que == Clase.Archivos ? "archivo " + string.Join(" ", Rutas) : (Que == Clase.Link ? "link " : "") + (Texto.Length > 20000 ? Texto.Substring(0, 20000) : Texto);
+                string s = Que == Clase.Imagen ? Tr.E("imagen foto captura ", "image photo picture screenshot ") + W + "x" + H : Que == Clase.Archivos ? Tr.E("archivo ", "file ") + string.Join(" ", Rutas) : (Que == Clase.Link ? "link " : "") + (Texto.Length > 20000 ? Texto.Substring(0, 20000) : Texto);
                 return plano = Catalogo.Plano(s);
             }
         }

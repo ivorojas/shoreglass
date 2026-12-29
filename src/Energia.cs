@@ -15,15 +15,15 @@ namespace Shoreglass
             public bool Enchufada, Cargando;
             public int Minutos;             // cuánto queda sin enchufar. -1: Windows todavía no lo sabe
 
-            public string Corto { get { return "Batería " + Porciento + " %" + (Cargando ? ", cargando" : Enchufada ? ", enchufada" : ""); } }
+            public string Corto { get { return Tr.E("Batería ", "Battery ") + Porciento + " %" + (Cargando ? Tr.E(", cargando", ", charging") : Enchufada ? Tr.E(", enchufada", ", plugged in") : ""); } }
             public string Detalle
             {
                 get
                 {
-                    if (Cargando) return "Cargando";
-                    if (Enchufada) return Porciento >= 95 ? "Cargada" : "Enchufada, sin cargar";
-                    if (Minutos < 0) return "En uso";
-                    return "Quedan " + (Minutos >= 60 ? Minutos / 60 + " h " : "") + Minutos % 60 + " min";
+                    if (Cargando) return Tr.E("Cargando", "Charging");
+                    if (Enchufada) return Porciento >= 95 ? Tr.E("Cargada", "Charged") : Tr.E("Enchufada, sin cargar", "Plugged in, not charging");
+                    if (Minutos < 0) return Tr.E("En uso", "In use");
+                    return Tr.E("Quedan ", "") + (Minutos >= 60 ? Minutos / 60 + " h " : "") + Minutos % 60 + Tr.E(" min", " min left");
                 }
             }
             public bool Igual(Estado o) { return o != null && o.Porciento == Porciento && o.Enchufada == Enchufada && o.Cargando == Cargando; }

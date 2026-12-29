@@ -64,7 +64,7 @@ namespace Shoreglass
             var s = new StackPanel { Margin = new Thickness(10, 4, 9, 6) };
             s.Children.Add(linea); s.Children.Add(abajo);
             var b = Ui.Boton(s, delegate { if (diaVisto == 0) AlMes(); else Detallar(0, 1); }, null, 0, 12);
-            b.ToolTip = "Ver el detalle del clima";
+            b.ToolTip = Tr.E("Ver el detalle del clima", "See weather details");
             ahora.Children.Add(b);
 
             tira.Children.Add(new System.Windows.Shapes.Rectangle { Height = 1, Fill = Ui.Blanco(28), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, 0, 8, 0) });
@@ -76,10 +76,10 @@ namespace Shoreglass
                 var c = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
                 var q = Cielo.Dibujar(Clima.Dibujo(x.Codigo, true), 21); q.Margin = new Thickness(0, 0, 5, 0);
                 var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                t.Children.Add(Ui.Texto(i == 0 ? "Hoy" : Corta(x.Fecha), 10.5, false, 165)); t.Children.Add(Ui.Texto(Clima.Grados(x.Max), 12.5, true));
+                t.Children.Add(Ui.Texto(i == 0 ? Tr.E("Hoy", "Today") : Corta(x.Fecha), 10.5, false, 165)); t.Children.Add(Ui.Texto(Clima.Grados(x.Max), 12.5, true));
                 c.Children.Add(q); c.Children.Add(t);
                 var z = Ui.Boton(c, delegate { if (diaVisto == n) AlMes(); else Detallar(n, diaVisto < 0 ? 1 : n > diaVisto ? 1 : -1); }, null, (byte)(diaVisto == n ? 34 : 0), 10);
-                z.ToolTip = Larga(x.Fecha) + ": " + Clima.Nombre(x.Codigo).ToLower(es) + ", de " + Clima.Grados(x.Min) + " a " + Clima.Grados(x.Max) + (x.Lluvia >= 10 ? ", " + x.Lluvia + " % de lluvia" : "");
+                z.ToolTip = Larga(x.Fecha) + ": " + Clima.Nombre(x.Codigo).ToLower(es) + Tr.E(", de ", ", ") + Clima.Grados(x.Min) + Tr.E(" a ", " to ") + Clima.Grados(x.Max) + (x.Lluvia >= 10 ? ", " + x.Lluvia + Tr.E(" % de lluvia", " % rain") : "");
                 g.Children.Add(z);
             }
             tira.Children.Add(g);
@@ -87,6 +87,7 @@ namespace Shoreglass
             if (hoja && diaVisto >= 0 && buscaCiudad == null) Detallar(Math.Min(diaVisto, dias_.Count - 1), 0, true);
         }
 
+        static string Hora(DateTime t) { return Tr.E(t.Hour + " h", t.Hour + ":00"); }
         static string Corta(DateTime f) { string t = f.ToString("ddd", es).Replace(".", ""); return char.ToUpper(t[0]) + t.Substring(1); }
         static string Larga(DateTime f) { string t = f.ToString("dddd d", es); return char.ToUpper(t[0]) + t.Substring(1); }
 
@@ -128,7 +129,7 @@ namespace Shoreglass
         DockPanel Cabeza(string titulo_, Action atras, FrameworkElement derecha)
         {
             var c = new DockPanel { Height = 34 };
-            var v = Ui.Boton(Ui.Dibujo(Dibujos.Izquierda, 16), atras); v.Width = 34; v.ToolTip = "Volver";
+            var v = Ui.Boton(Ui.Dibujo(Dibujos.Izquierda, 16), atras); v.Width = 34; v.ToolTip = Tr.E("Volver", "Back");
             DockPanel.SetDock(v, Dock.Left);
             c.Children.Add(v);
             if (derecha != null) { DockPanel.SetDock(derecha, Dock.Right); c.Children.Add(derecha); }
@@ -141,13 +142,13 @@ namespace Shoreglass
         {
             var s = new StackPanel();
             var ci = Ui.Texto(d.Donde.Nombre, 12.5, false, 205); ci.Margin = new Thickness(9, 0, 9, 1); ci.MaxWidth = 120;
-            var ciudad = Ui.Boton(ci, Ciudades, null, 0, 9); ciudad.Height = 26; ciudad.ToolTip = "Cambiar de ciudad";
-            s.Children.Add(Cabeza(hoy_ ? "Hoy" : Larga(x.Fecha), AlMes, ciudad));
+            var ciudad = Ui.Boton(ci, Ciudades, null, 0, 9); ciudad.Height = 26; ciudad.ToolTip = Tr.E("Cambiar de ciudad", "Change city");
+            s.Children.Add(Cabeza(hoy_ ? Tr.E("Hoy", "Today") : Larga(x.Fecha), AlMes, ciudad));
 
             var r = new DockPanel { Height = 46, Margin = new Thickness(8, 4, 0, 6) };
             var ic = Cielo.Dibujar(Clima.Dibujo(x.Codigo, true), 38); ic.Margin = new Thickness(0, 0, 13, 0); DockPanel.SetDock(ic, Dock.Left); r.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            tx.Children.Add(Ui.Texto(Clima.Nombre(x.Codigo), 15.5, true)); tx.Children.Add(Ui.Texto("Máxima " + Clima.Grados(x.Max) + ", mínima " + Clima.Grados(x.Min), 12.5, false, 195));
+            tx.Children.Add(Ui.Texto(Clima.Nombre(x.Codigo), 15.5, true)); tx.Children.Add(Ui.Texto(Tr.E("Máxima ", "High ") + Clima.Grados(x.Max) + Tr.E(", mínima ", ", low ") + Clima.Grados(x.Min), 12.5, false, 195));
             r.Children.Add(tx); s.Children.Add(r);
 
             // Hora por hora. Hoy, desde ahora y hasta mañana a la misma hora.
@@ -158,7 +159,7 @@ namespace Shoreglass
                 bool es_ahora = hoy_ && h.Cuando == de;
                 var c = new StackPanel { Width = 47, Margin = new Thickness(0, 7, 0, 5) };
                 Func<TextBlock, TextBlock> al = t => { t.HorizontalAlignment = HorizontalAlignment.Center; return t; };
-                c.Children.Add(al(Ui.Texto(es_ahora ? "Ahora" : h.Cuando.Hour + " h", 11, es_ahora, (byte)(es_ahora ? 255 : 160))));
+                c.Children.Add(al(Ui.Texto(es_ahora ? Tr.E("Ahora", "Now") : Hora(h.Cuando), 11, es_ahora, (byte)(es_ahora ? 255 : 160))));
                 var q = Cielo.Dibujar(Clima.Dibujo(es_ahora ? d.Codigo : h.Codigo, es_ahora ? d.Dia : h.Dia), 23); q.Margin = new Thickness(0, 4, 0, 3); q.HorizontalAlignment = HorizontalAlignment.Center;
                 c.Children.Add(q);
                 c.Children.Add(al(Ui.Texto(Clima.Grados(es_ahora ? d.Grados : h.Grados), 13.5, true)));
@@ -181,15 +182,15 @@ namespace Shoreglass
 
             var g = new UniformGrid { Columns = 3, Rows = 2, Height = 112, Margin = new Thickness(-1, 0, -3, 0) };
             var calor = d.Horas.Where(z => z.Cuando.Date == x.Fecha).OrderByDescending(z => z.Grados).FirstOrDefault();
-            if (hoy_) { g.Children.Add(Dato("Sensación", Clima.Grados(d.Sensacion))); g.Children.Add(Dato("Humedad", d.Humedad + " %")); } else { g.Children.Add(Dato("Más calor", calor == null ? "" : calor.Cuando.Hour + " h")); g.Children.Add(Dato("Lluvia", x.Lluvia + " %")); }
-            g.Children.Add(Dato("Viento", Math.Round(hoy_ ? d.Viento : x.Viento) + " km/h"));
-            if (hoy_) g.Children.Add(Dato("Lluvia", x.Lluvia + " %"));
+            if (hoy_) { g.Children.Add(Dato(Tr.E("Sensación", "Feels like"), Clima.Grados(d.Sensacion))); g.Children.Add(Dato(Tr.E("Humedad", "Humidity"), d.Humedad + " %")); } else { g.Children.Add(Dato(Tr.E("Más calor", "Warmest at"), calor == null ? "" : Hora(calor.Cuando))); g.Children.Add(Dato(Tr.E("Lluvia", "Rain"), x.Lluvia + " %")); }
+            g.Children.Add(Dato(Tr.E("Viento", "Wind"), Math.Round(hoy_ ? d.Viento : x.Viento) + (Tr.Metrico ? " km/h" : " mph")));
+            if (hoy_) g.Children.Add(Dato(Tr.E("Lluvia", "Rain"), x.Lluvia + " %"));
             g.Children.Add(Dato("UV " + Clima.Uv(x.Uv), Math.Round(x.Uv) + ""));
-            if (!hoy_) g.Children.Add(Dato("Amanece", x.Sale.ToString("H:mm")));
-            g.Children.Add(hoy_ && ya < x.Sale ? Dato("Amanece", x.Sale.ToString("H:mm")) : Dato("Anochece", x.SePone.ToString("H:mm")));
+            if (!hoy_) g.Children.Add(Dato(Tr.E("Amanece", "Sunrise"), x.Sale.ToString("H:mm")));
+            g.Children.Add(hoy_ && ya < x.Sale ? Dato(Tr.E("Amanece", "Sunrise"), x.Sale.ToString("H:mm")) : Dato(Tr.E("Anochece", "Sunset"), x.SePone.ToString("H:mm")));
             s.Children.Add(g);
 
-            var pie = Ui.Texto("Datos de Open-Meteo.com", 10.5, false, 120); pie.Margin = new Thickness(7, 0, 7, 1);
+            var pie = Ui.Texto(Tr.E("Datos de Open-Meteo.com", "Weather data by Open-Meteo.com"), 10.5, false, 120); pie.Margin = new Thickness(7, 0, 7, 1);
             var link = Ui.Boton(pie, delegate { Close(); Avisos.Abridor("https://open-meteo.com/"); }, null, 0, 7); link.Height = 18; link.HorizontalAlignment = HorizontalAlignment.Right; link.Margin = new Thickness(0, 5, 0, 0);
             s.Children.Add(link);
             return s;
@@ -207,7 +208,7 @@ namespace Shoreglass
         internal void Ciudades()
         {
             var s = new StackPanel();
-            s.Children.Add(Cabeza("Elegí tu ciudad", delegate { Detallar(Math.Max(0, diaVisto), -1); }, null));
+            s.Children.Add(Cabeza(Tr.E("Elegí tu ciudad", "Choose your city"), delegate { Detallar(Math.Max(0, diaVisto), -1); }, null));
             var campo = new TextBox { Style = (Style)Ui.r["Buscador"], Background = Brushes.Transparent, FontSize = 14, MaxLength = 60, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 8, 1) };
             s.Children.Add(new Border { Height = 38, CornerRadius = new CornerRadius(11), Background = Ui.Blanco(22), Margin = new Thickness(2, 6, 0, 8), Child = campo });
             var lista_ = new StackPanel();
@@ -218,7 +219,7 @@ namespace Shoreglass
             Cruzar(mesCaja, detalle, 1);
             if (diaVisto < 0) diaVisto = 0;
             Action<string> decir = t => { lista_.Children.Clear(); var x = Ui.Texto(t, 13, false, 160); x.Margin = new Thickness(10, 8, 0, 0); lista_.Children.Add(x); };
-            decir("Escribí el nombre y tocala en la lista");
+            decir(Tr.E("Escribí el nombre y tocala en la lista", "Type the name and pick it from the list"));
             var pausa = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
             List<Lugar_> hay = null;
             pausa.Tick += delegate
@@ -226,7 +227,7 @@ namespace Shoreglass
                 pausa.Stop();
                 string q = campo.Text.Trim();
                 int mia = ++busqueda; esta = mia;
-                if (q.Length < 2) { hay = null; decir("Escribí el nombre y tocala en la lista"); return; }
+                if (q.Length < 2) { hay = null; decir(Tr.E("Escribí el nombre y tocala en la lista", "Type the name and pick it from the list")); return; }
                 Task.Run(delegate
                 {
                     List<Lugar_> l = null;
@@ -235,8 +236,8 @@ namespace Shoreglass
                     {
                         if (mia != busqueda || buscaCiudad != campo) return;
                         hay = l;
-                        if (l == null) { decir("No hay internet"); return; }
-                        if (l.Count == 0) { decir("No encontré ninguna"); return; }
+                        if (l == null) { decir(Tr.E("No hay internet", "No internet")); return; }
+                        if (l.Count == 0) { decir(Tr.E("No encontré ninguna", "None found")); return; }
                         lista_.Children.Clear();
                         foreach (var x in l)
                         {

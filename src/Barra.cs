@@ -1103,7 +1103,7 @@ namespace Shoreglass
         static void Final(ContextMenu m)
         {
             Ui.Raya(m);
-            Ui.Opcion(m, "Administrador de tareas", delegate { Apps.Abrir("taskmgr.exe"); });
+            Ui.Opcion(m, Tr.E("Administrador de tareas", "Task Manager"), delegate { Apps.Abrir("taskmgr.exe"); });
         }
 
         // Como en Windows: en una app, solo lo de esa app; en el resto de la barra, lo de la barra.
@@ -1125,10 +1125,10 @@ namespace Shoreglass
                     }
                     Ui.Raya(m);
                 }
-                Ui.Opcion(m, a.Ventanas.Count > 0 ? "Abrir otra ventana" : "Abrir", delegate { Apps.Lanzar(a); });
-                Ui.Opcion(m, a.Fijado ? "Desfijar de la barra" : "Fijar en la barra", delegate { jefe.Fijar(a); });
+                Ui.Opcion(m, a.Ventanas.Count > 0 ? Tr.E("Abrir otra ventana", "Open another window") : Tr.E("Abrir", "Open"), delegate { Apps.Lanzar(a); });
+                Ui.Opcion(m, a.Fijado ? Tr.E("Desfijar de la barra", "Unpin from the bar") : Tr.E("Fijar en la barra", "Pin to the bar"), delegate { jefe.Fijar(a); });
                 if (a.Ventanas.Count > 0)
-                    Ui.Opcion(m, a.Ventanas.Count == 1 ? "Cerrar ventana" : "Cerrar todas las ventanas", delegate
+                    Ui.Opcion(m, a.Ventanas.Count == 1 ? Tr.E("Cerrar ventana", "Close window") : Tr.E("Cerrar todas las ventanas", "Close all windows"), delegate
                     {
                         foreach (IntPtr v in a.Ventanas) Nativo.Cerrar(v);
                         jefe.Pronto();
@@ -1138,19 +1138,19 @@ namespace Shoreglass
                 return;
             }
             // Lo que en Windows sale con clic derecho en cada lugar.
-            foreach (string o in donde == Tipo.Inicio ? new[] { "Configuración|ms-settings:", "Explorador de archivos|explorer.exe", "Terminal|wt.exe", "Aplicaciones instaladas|ms-settings:appsfeatures", "Administrador de dispositivos|devmgmt.msc" }
-                : donde == Tipo.Sistema ? new[] { "Mezclador de volumen|ms-settings:apps-volume", "Configuración de sonido|ms-settings:sound", "Configuración de red|ms-settings:network" }.Concat(jefe.Bateria == null ? new string[0] : new[] { "Batería y energía|ms-settings:batterysaver" }).ToArray()
-                : donde == Tipo.Reloj ? new[] { "Ajustar fecha y hora|ms-settings:dateandtime", "Configurar notificaciones|ms-settings:notifications" }
-                : donde == Tipo.Bandeja ? new[] { "Aplicaciones de inicio|ms-settings:startupapps" } : new string[0])
+            foreach (string o in donde == Tipo.Inicio ? new[] { Tr.E("Configuración|ms-settings:", "Settings|ms-settings:"), Tr.E("Explorador de archivos|explorer.exe", "File Explorer|explorer.exe"), "Terminal|wt.exe", Tr.E("Aplicaciones instaladas|ms-settings:appsfeatures", "Installed apps|ms-settings:appsfeatures"), Tr.E("Administrador de dispositivos|devmgmt.msc", "Device Manager|devmgmt.msc") }
+                : donde == Tipo.Sistema ? new[] { Tr.E("Mezclador de volumen|ms-settings:apps-volume", "Volume mixer|ms-settings:apps-volume"), Tr.E("Configuración de sonido|ms-settings:sound", "Sound settings|ms-settings:sound"), Tr.E("Configuración de red|ms-settings:network", "Network settings|ms-settings:network") }.Concat(jefe.Bateria == null ? new string[0] : new[] { Tr.E("Batería y energía|ms-settings:batterysaver", "Power and battery|ms-settings:batterysaver") }).ToArray()
+                : donde == Tipo.Reloj ? new[] { Tr.E("Ajustar fecha y hora|ms-settings:dateandtime", "Adjust date and time|ms-settings:dateandtime"), Tr.E("Configurar notificaciones|ms-settings:notifications", "Notification settings|ms-settings:notifications") }
+                : donde == Tipo.Bandeja ? new[] { Tr.E("Aplicaciones de inicio|ms-settings:startupapps", "Startup apps|ms-settings:startupapps") } : new string[0])
             {
                 string[] q = o.Split('|');
                 Ui.Opcion(m, q[0], delegate { Apps.Abrir(q[1]); });
             }
             if (m.Items.Count > 0) Ui.Raya(m);
-            Ui.Opcion(m, "Escenas", delegate { AbrirPanel(Tipo.Escenas); });
-            Ui.Opcion(m, "Mostrar el escritorio", Apps.Escritorio);
+            Ui.Opcion(m, Tr.E("Escenas", "Scenes"), delegate { AbrirPanel(Tipo.Escenas); });
+            Ui.Opcion(m, Tr.E("Mostrar el escritorio", "Show desktop"), Apps.Escritorio);
             Ui.Raya(m);
-            Ui.Opcion(m, "Ajustes de Shoreglass", delegate { AbrirPanel(Tipo.Ajustes); });
+            Ui.Opcion(m, Tr.E("Ajustes de Shoreglass", "Shoreglass settings"), delegate { AbrirPanel(Tipo.Ajustes); });
             Final(m);
             Desplegar(m, p);
         }
@@ -1160,18 +1160,18 @@ namespace Shoreglass
         {
             jefe.CerrarPaneles();
             var m = Ui.NuevoMenu();
-            Ui.Opcion(m, "Ajustes", delegate { AbrirPanel(Tipo.Ajustes); });
+            Ui.Opcion(m, Tr.E("Ajustes", "Settings"), delegate { AbrirPanel(Tipo.Ajustes); });
             var a = jefe.Ajustes;
             Ui.Raya(m);
-            Ui.Opcion(m, (a.Barra ? "✓  " : "     ") + "Barra de tareas", delegate { jefe.PonerBarra(!a.Barra); });
-            Ui.Opcion(m, (a.Isla ? "✓  " : "     ") + "Isla", delegate { jefe.PonerIsla(!a.Isla); });
+            Ui.Opcion(m, (a.Barra ? "✓  " : "     ") + Tr.E("Barra de tareas", "Taskbar"), delegate { jefe.PonerBarra(!a.Barra); });
+            Ui.Opcion(m, (a.Isla ? "✓  " : "     ") + Tr.E("Isla", "Island"), delegate { jefe.PonerIsla(!a.Isla); });
             if (a.Isla && jefe.Nucleo != null)
             {
                 Ui.Raya(m);
-                foreach (int min in new[] { 5, 10, 25, 60 }) { int q = min; Ui.Opcion(m, "Timer de " + (q == 60 ? "una hora" : q + " minutos"), delegate { jefe.Nucleo.Timer(q); }); }
+                foreach (int min in new[] { 5, 10, 25, 60 }) { int q = min; Ui.Opcion(m, Tr.E("Timer de ", "") + (q == 60 ? Tr.E("una hora", "1 hour timer") : q + Tr.E(" minutos", " minute timer")), delegate { jefe.Nucleo.Timer(q); }); }
             }
             Ui.Raya(m);
-            Ui.Opcion(m, "Cerrar Shoreglass", delegate { Application.Current.Shutdown(); });
+            Ui.Opcion(m, Tr.E("Cerrar Shoreglass", "Quit Shoreglass"), delegate { Application.Current.Shutdown(); });
             Final(m);
             Desplegar(m);
         }
@@ -1188,7 +1188,7 @@ namespace Shoreglass
                 Ui.Opcion(m, (o.Actual ? "✓  " : "     ") + o.Nombre, delegate { Nativo.SetForegroundWindow(v); Teclado.Elegir(hkl); jefe.IdiomaPronto(); });
             }
             Ui.Raya(m);
-            Ui.Opcion(m, "Configurar idiomas", delegate { Apps.Abrir("ms-settings:regionlanguage"); });
+            Ui.Opcion(m, Tr.E("Configurar idiomas", "Language settings"), delegate { Apps.Abrir("ms-settings:regionlanguage"); });
             Final(m);
             Desplegar(m, piezas.FirstOrDefault(z => z.T == Tipo.Idioma));
         }
@@ -1291,9 +1291,9 @@ namespace Shoreglass
                 }
                 else if (p.T == Tipo.Reloj)
                 {
-                    var es = CultureInfo.GetCultureInfo("es-AR");
+                    var es = Tr.Fechas;
                     var a = Texto(DateTime.Now.ToString("HH:mm", es), 18.5, FontWeights.SemiBold, letra);
-                    var b = Texto(DateTime.Now.ToString("ddd d MMM", es).Replace(".", ""), 12, FontWeights.Normal, letra);
+                    var b = Texto(DateTime.Now.ToString(Tr.E("ddd d MMM", "ddd, MMM d"), es).Replace(".", ""), 12, FontWeights.Normal, letra);
                     double alto = a.Height + b.Height - 2 * k;
                     d.DrawText(a, new Point(Entero(cx - a.Width / 2), Entero(medio - alto / 2)));
                     d.DrawText(b, new Point(Entero(cx - b.Width / 2), Entero(medio - alto / 2 + a.Height - 2 * k)));
@@ -1420,12 +1420,12 @@ namespace Shoreglass
 
         void Cartel(DrawingContext d, Pieza p, double k)
         {
-            string s = p.T == Tipo.Inicio ? "Inicio" : p.T == Tipo.Bandeja ? "Íconos ocultos" :
-                p.T == Tipo.Sistema ? (jefe.Red == 0 ? "Sin conexión" : jefe.Red == 2 ? "Red por cable" : "Wi-Fi") + "  ·  " + (jefe.Volumen < 0 ? "Sin sonido" : jefe.Volumen == 0 ? "Silenciado" : "Volumen " + jefe.Volumen + " %") + (jefe.Bateria == null ? "" : "  ·  " + jefe.Bateria.Corto) :
+            string s = p.T == Tipo.Inicio ? Tr.E("Inicio", "Start") : p.T == Tipo.Bandeja ? Tr.E("Íconos ocultos", "Hidden icons") :
+                p.T == Tipo.Sistema ? (jefe.Red == 0 ? Tr.E("Sin conexión", "No connection") : jefe.Red == 2 ? Tr.E("Red por cable", "Wired network") : "Wi-Fi") + "  ·  " + (jefe.Volumen < 0 ? Tr.E("Sin sonido", "No sound") : jefe.Volumen == 0 ? Tr.E("Silenciado", "Muted") : Tr.E("Volumen ", "Volume ") + jefe.Volumen + " %") + (jefe.Bateria == null ? "" : "  ·  " + jefe.Bateria.Corto) :
                 p.T == Tipo.Idioma ? jefe.IdiomaLargo :
                 p.T == Tipo.Oculto ? p.O.Texto :
-                p.T == Tipo.Reloj ? DateTime.Now.ToString("dddd d 'de' MMMM", CultureInfo.GetCultureInfo("es-AR")) + (jefe.SinVer == 0 ? "" : jefe.SinVer == 1 ? "  ·  1 notificación" : "  ·  " + jefe.SinVer + " notificaciones") :
-                p.A.Ventanas.Count == 1 ? Nativo.Titulo(p.A.Ventanas[0]) : p.A.Ventanas.Count > 1 ? p.A.Nombre + " (" + p.A.Ventanas.Count + " ventanas)" : p.A.Nombre;
+                p.T == Tipo.Reloj ? DateTime.Now.ToString(Tr.E("dddd d 'de' MMMM", "dddd, MMMM d"), Tr.Fechas) + (jefe.SinVer == 0 ? "" : jefe.SinVer == 1 ? Tr.E("  ·  1 notificación", "  ·  1 notification") : "  ·  " + jefe.SinVer + Tr.E(" notificaciones", " notifications")) :
+                p.A.Ventanas.Count == 1 ? Nativo.Titulo(p.A.Ventanas[0]) : p.A.Ventanas.Count > 1 ? p.A.Nombre + " (" + p.A.Ventanas.Count + Tr.E(" ventanas)", " windows)") : p.A.Nombre;
             if (string.IsNullOrEmpty(s)) return;
             var t = Texto(Ui.UnaLinea(s), 13, FontWeights.SemiBold, Brushes.White);
             t.MaxTextWidth = 320 * k; t.MaxLineCount = 1; t.Trimming = TextTrimming.CharacterEllipsis;

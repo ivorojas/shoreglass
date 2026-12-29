@@ -382,7 +382,7 @@ namespace Shoreglass
             s = s.Substring(s.LastIndexOf('\\') + 1);
             if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
             s = Limpio(s.Substring(s.TrimEnd('.').LastIndexOf('.') + 1), 40).Trim('.', ' ');
-            return s == "" || s.Contains("{") || Regex.IsMatch(s, @"^[\dA-Fa-f_-]{8,}$") ? "Otra app" : char.ToUpper(s[0]) + s.Substring(1);
+            return s == "" || s.Contains("{") || Regex.IsMatch(s, @"^[\dA-Fa-f_-]{8,}$") ? Tr.E("Otra app", "Other app") : char.ToUpper(s[0]) + s.Substring(1);
         }
 
         static string EnElRegistro(string id, string que)

@@ -151,8 +151,8 @@ namespace Shoreglass
         FrameworkElement Pista()
         {
             var f = new StackPanel { Orientation = Orientation.Horizontal };
-            f.Children.Add(Ui.Texto("Arrastrá una zona o tocá una ventana", 13.5, true));
-            foreach (var x in new[] { "Enter", "pantalla entera", "Esc", "salir" })
+            f.Children.Add(Ui.Texto(Tr.E("Arrastrá una zona o tocá una ventana", "Drag over an area or click a window"), 13.5, true));
+            foreach (var x in new[] { "Enter", Tr.E("pantalla entera", "full screen"), "Esc", Tr.E("salir", "exit") })
             {
                 bool tecla = x == "Enter" || x == "Esc";
                 var t = Ui.Texto(x, tecla ? 11.5 : 13, tecla, (byte)(tecla ? 235 : 190));
@@ -637,19 +637,19 @@ namespace Shoreglass
 
         internal void Principal_()
         {
-            copia = Ui.Texto("Copiar", 13, true);
+            copia = Ui.Texto(Tr.E("Copiar", "Copy"), 13, true);
             tilde = new Border { Child = Ui.Dibujo(Iconos.Copiar, 17), Width = 17, Margin = new Thickness(0, 0, 8, 0) };
             var f = Fila();
             var c = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(11, 0, 12, 0) };
             c.Children.Add(tilde); c.Children.Add(copia);
-            f.Children.Add(Caja(c, Capturas.CopiarOtraVez, "Copiar la imagen otra vez"));
+            f.Children.Add(Caja(c, Capturas.CopiarOtraVez, Tr.E("Copiar la imagen otra vez", "Copy the image again")));
             f.Children.Add(Raya());
-            f.Children.Add(Con(Iconos.Guardar, "Guardar", Capturas.Guardar, "En Imágenes, Capturas de pantalla"));
-            f.Children.Add(Con(Iconos.Lapiz, "Marcar", Capturas.Marcar, "Dibujar, escribir o tapar algo"));
-            f.Children.Add(Con(Iconos.Texto, "Texto", Capturas.Texto, "Copiar lo que está escrito en la imagen"));
-            f.Children.Add(Con(Iconos.Flotar, "Flotar", Capturas.Flotar, "Queda encima de todo. Ruedita: tamaño. Ctrl y ruedita: transparencia. Doble clic: se cierra"));
+            f.Children.Add(Con(Iconos.Guardar, Tr.E("Guardar", "Save"), Capturas.Guardar, Tr.E("En Imágenes, Capturas de pantalla", "In Pictures, Screenshots")));
+            f.Children.Add(Con(Iconos.Lapiz, Tr.E("Marcar", "Mark up"), Capturas.Marcar, Tr.E("Dibujar, escribir o tapar algo", "Draw, write or cover something")));
+            f.Children.Add(Con(Iconos.Texto, Tr.E("Texto", "Text"), Capturas.Texto, Tr.E("Copiar lo que está escrito en la imagen", "Copy the text in the image")));
+            f.Children.Add(Con(Iconos.Flotar, Tr.E("Flotar", "Float"), Capturas.Flotar, Tr.E("Queda encima de todo. Ruedita: tamaño. Ctrl y ruedita: transparencia. Doble clic: se cierra", "Stays on top of everything. Wheel: size. Ctrl and wheel: transparency. Double-click: close")));
             f.Children.Add(Raya());
-            f.Children.Add(Solo(Iconos.Cruz, Capturas.Cerrar, "Cerrar"));
+            f.Children.Add(Solo(Iconos.Cruz, Capturas.Cerrar, Tr.E("Cerrar", "Close")));
             Pasar(f);
             vence = DateTime.UtcNow.AddSeconds(7);
         }
@@ -657,7 +657,7 @@ namespace Shoreglass
         internal void Copiada(bool ok)
         {
             if (copia == null) return;
-            copia.Text = ok ? "Copiada" : "No se copió";
+            copia.Text = ok ? Tr.E("Copiada", "Copied") : Tr.E("No se copió", "Not copied");
             tilde.Child = Ui.Dibujo(ok ? Iconos.Tilde : Iconos.Cruz, 17, ok ? new SolidColorBrush(Color.FromRgb(110, 226, 144)) : null);
             tilde.BeginAnimation(OpacityProperty, Ui.Suave(0, 1, 160));
             Medir();
@@ -681,7 +681,7 @@ namespace Shoreglass
                 marca.Opacity = Pizarra.Pincel == q ? 1 : 0;
                 f.Children.Add(c);
             };
-            tool(Iconos.Lapiz, Pincel.Lapiz, "Lápiz"); tool(Iconos.Flecha, Pincel.Flecha, "Flecha"); tool(Iconos.Cuadro, Pincel.Cuadro, "Rectángulo"); tool(Iconos.Letra, Pincel.Texto, "Texto"); tool(Iconos.Tapar, Pincel.Tapar, "Tapar algo que no querés mostrar");
+            tool(Iconos.Lapiz, Pincel.Lapiz, Tr.E("Lápiz", "Pencil")); tool(Iconos.Flecha, Pincel.Flecha, Tr.E("Flecha", "Arrow")); tool(Iconos.Cuadro, Pincel.Cuadro, Tr.E("Rectángulo", "Rectangle")); tool(Iconos.Letra, Pincel.Texto, Tr.E("Texto", "Text")); tool(Iconos.Tapar, Pincel.Tapar, Tr.E("Tapar algo que no querés mostrar", "Cover something you do not want to show"));
             f.Children.Add(Raya());
             foreach (var x in Marca.Colores)
             {
@@ -695,18 +695,18 @@ namespace Shoreglass
                 f.Children.Add(b);
             }
             f.Children.Add(Raya());
-            var volver = Solo(Iconos.Deshacer, delegate { p.Deshacer(); }, "Deshacer (Ctrl + Z)");
+            var volver = Solo(Iconos.Deshacer, delegate { p.Deshacer(); }, Tr.E("Deshacer (Ctrl + Z)", "Undo (Ctrl + Z)"));
             volver.Opacity = 0.4;
             p.Cambio = delegate { volver.BeginAnimation(OpacityProperty, Ui.Suave(volver.Opacity, p.Marcas.Count > 0 ? 1 : 0.4, 110)); };
             f.Children.Add(volver);
-            f.Children.Add(Solo(Iconos.Guardar, Capturas.Guardar, "Guardar (Ctrl + S)"));
-            f.Children.Add(Solo(Iconos.Flotar, Capturas.Flotar, "Dejarla flotando encima de todo"));
+            f.Children.Add(Solo(Iconos.Guardar, Capturas.Guardar, Tr.E("Guardar (Ctrl + S)", "Save (Ctrl + S)")));
+            f.Children.Add(Solo(Iconos.Flotar, Capturas.Flotar, Tr.E("Dejarla flotando encima de todo", "Keep it floating on top of everything")));
             // Lo que se hace casi siempre: el único azul.
             var azul = new Border { CornerRadius = new CornerRadius(10), Background = new SolidColorBrush(Color.FromRgb(38, 128, 235)), IsHitTestVisible = false };
             var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 14, 0) };
             var ic = Ui.Dibujo(Iconos.Copiar, 16); ic.Margin = new Thickness(0, 0, 8, 0);
-            fila.Children.Add(ic); fila.Children.Add(Ui.Texto("Copiar", 13, true));
-            var gr = new Grid { Margin = new Thickness(7, 0, 0, 0) }; gr.Children.Add(azul); gr.Children.Add(Caja(fila, Capturas.Listo, "Copiar y salir (Enter)"));
+            fila.Children.Add(ic); fila.Children.Add(Ui.Texto(Tr.E("Copiar", "Copy"), 13, true));
+            var gr = new Grid { Margin = new Thickness(7, 0, 0, 0) }; gr.Children.Add(azul); gr.Children.Add(Caja(fila, Capturas.Listo, Tr.E("Copiar y salir (Enter)", "Copy and exit (Enter)")));
             f.Children.Add(gr);
             Pasar(f);
         }
@@ -938,7 +938,7 @@ namespace Shoreglass
             claro = Math.Max(0.2, Math.Min(1, Math.Round((claro + pasos * 0.1) * 10) / 10));
             ((UIElement)todo.Children[0]).Opacity = claro;
             todo.Children[1].BeginAnimation(OpacityProperty, Ui.Suave(todo.Children[1].Opacity, claro, 110));
-            Avisar(claro == 1 ? "Sin transparencia" : "Se ve al " + Math.Round(claro * 100) + " %");
+            Avisar(claro == 1 ? Tr.E("Sin transparencia", "No transparency") : Tr.E("Se ve al ", "Opacity ") + Math.Round(claro * 100) + " %");
         }
 
         void Avisar(string t)
@@ -953,13 +953,13 @@ namespace Shoreglass
         {
             var m = Ui.NuevoMenu();
             m.LayoutTransform = new ScaleTransform(k / e, k / e);
-            Ui.Opcion(m, "Copiar", delegate { Task.Run(delegate { Ui.Probar(delegate { Capturas.CopiarImagen(foto); }); }); });
-            Ui.Opcion(m, "Guardar", delegate { Task.Run(delegate { string r = null; Ui.Probar(delegate { r = Capturas.Escribir(foto); }); Dispatcher.BeginInvoke((Action)delegate { Avisar(r == null ? "No se pudo guardar" : "Guardada"); }); }); });
+            Ui.Opcion(m, Tr.E("Copiar", "Copy"), delegate { Task.Run(delegate { Ui.Probar(delegate { Capturas.CopiarImagen(foto); }); }); });
+            Ui.Opcion(m, Tr.E("Guardar", "Save"), delegate { Task.Run(delegate { string r = null; Ui.Probar(delegate { r = Capturas.Escribir(foto); }); Dispatcher.BeginInvoke((Action)delegate { Avisar(r == null ? Tr.E("No se pudo guardar", "Could not save") : Tr.E("Guardada", "Saved")); }); }); });
             Ui.Raya(m);
-            Ui.Opcion(m, "Tamaño original", delegate { double n = Math.Log(1 / meta) / Math.Log(1.12); if (Math.Abs(n) > 0.001) Agrandar(n); });
-            Ui.Opcion(m, claro < 1 ? "Sacar la transparencia" : "Medio transparente", delegate { Aclarar(claro < 1 ? 8 : -5); });
+            Ui.Opcion(m, Tr.E("Tamaño original", "Original size"), delegate { double n = Math.Log(1 / meta) / Math.Log(1.12); if (Math.Abs(n) > 0.001) Agrandar(n); });
+            Ui.Opcion(m, claro < 1 ? Tr.E("Sacar la transparencia", "Remove transparency") : Tr.E("Medio transparente", "Half transparent"), delegate { Aclarar(claro < 1 ? 8 : -5); });
             Ui.Raya(m);
-            Ui.Opcion(m, "Cerrar", Close);
+            Ui.Opcion(m, Tr.E("Cerrar", "Close"), Close);
             m.Closed += delegate { MenuDe = false; };
             MenuDe = true;
             m.PlacementTarget = this; m.IsOpen = true;

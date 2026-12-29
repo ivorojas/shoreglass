@@ -18,7 +18,7 @@ namespace Shoreglass
         const double AnchoAvisos = 400, AnchoMes = 322, Alto = 486;
         const int PorApp = 3, DeAUna = 25;           // cuántos avisos de cada app se ven al abrir, y cuántos suma "Ver más"
 
-        static readonly CultureInfo es = CultureInfo.GetCultureInfo("es-AR");
+        static readonly CultureInfo es = Tr.Fechas;
         static readonly Geometry cruz = Geometry.Parse("M4.5,4.5 L13.5,13.5 M13.5,4.5 L4.5,13.5");
         readonly TextBlock hora = Ui.Texto("", 34, true), fecha = Ui.Texto("", 13.5, false, 200), titulo = Ui.Texto("", 14.5, true);
         readonly UniformGrid dias = new UniformGrid { Columns = 7, Rows = 7 };
@@ -40,9 +40,9 @@ namespace Shoreglass
         {
             Avisos.Empezar();
 
-            var tit = Ui.Texto("Notificaciones", 14.5, true);
+            var tit = Ui.Texto(Tr.E("Notificaciones", "Notifications"), 14.5, true);
             tit.Margin = new Thickness(6, 0, 0, 0);
-            var bt = Ui.Texto("Borrar todo", 12.5, false, 220);
+            var bt = Ui.Texto(Tr.E("Borrar todo", "Clear all"), 12.5, false, 220);
             bt.Margin = new Thickness(11, 0, 11, 1);
             todo = Ui.Boton(bt, delegate { Avisos.BorrarTodo(avisos); Actualizar(); }, null, 22);
             todo.Height = 28;
@@ -64,7 +64,7 @@ namespace Shoreglass
 
             var v = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 40), IsHitTestVisible = false };
             var camp = Ui.Dibujo(Dibujos.Campana, 26, Ui.Blanco(110)); camp.Margin = new Thickness(0, 0, 0, 10);
-            v.Children.Add(camp); v.Children.Add(Ui.Texto("No tenés notificaciones", 13.5, false, 160));
+            v.Children.Add(camp); v.Children.Add(Ui.Texto(Tr.E("No tenés notificaciones", "No notifications"), 13.5, false, 160));
             vacio = v;
 
             var medio = new Grid();
@@ -130,7 +130,7 @@ namespace Shoreglass
             var d = Ui.Dibujo(s == true ? Dibujos.CampanaMuda : Dibujos.Campana, 17, s == true ? new SolidColorBrush(Color.FromRgb(122, 186, 255)) : Ui.Blanco(230));
             campana.Child = d;
             if (Presente) d.BeginAnimation(OpacityProperty, Ui.Suave(0.2, 1, 160));
-            campana.ToolTip = s == true ? "No molestar está prendido: los avisos llegan acá sin saltar en la pantalla. Tocá para volver a recibirlos" : "Silenciar las notificaciones (No molestar)";
+            campana.ToolTip = s == true ? Tr.E("No molestar está prendido: los avisos llegan acá sin saltar en la pantalla. Tocá para volver a recibirlos", "Do not disturb is on: notifications arrive here without popping up. Click to receive them again") : Tr.E("Silenciar las notificaciones (No molestar)", "Mute notifications (Do not disturb)");
         }
 
         void TocarCampana()
@@ -157,7 +157,7 @@ namespace Shoreglass
             DockPanel.SetDock(sig, Dock.Right); DockPanel.SetDock(ant, Dock.Right);
             titulo.Margin = new Thickness(7, 0, 7, 0);
             var tit = Ui.Boton(titulo, Hoy);            // tocar el mes vuelve a hoy
-            tit.HorizontalAlignment = HorizontalAlignment.Left; tit.ToolTip = "Volver a hoy";
+            tit.HorizontalAlignment = HorizontalAlignment.Left; tit.ToolTip = Tr.E("Volver a hoy", "Back to today");
             cab.Children.Add(sig); cab.Children.Add(ant); cab.Children.Add(tit);
             mesCaja.Children.Add(cab);
             dias.Height = 300; dias.Margin = new Thickness(0, 6, 0, 0);
@@ -202,7 +202,7 @@ namespace Shoreglass
             Campana();                     // también se cambia desde Windows o solo, por horario
             if (a.Minute == minuto) return;
             minuto = a.Minute;
-            string f = a.ToString("dddd d 'de' MMMM", es);
+            string f = a.ToString(Tr.E("dddd d 'de' MMMM", "dddd, MMMM d"), es);
             fecha.Text = char.ToUpper(f[0]) + f.Substring(1);
             if (hoy != a.Date) { if (mes.Year == hoy.Year && mes.Month == hoy.Month) mes = new DateTime(a.Year, a.Month, 1); hoy = a.Date; Mes(); PonerClima(false); }            // pasó la medianoche con el panel abierto
             foreach (var t in tiempos) t.Item1.Text = Hace(t.Item2, a);
@@ -213,7 +213,7 @@ namespace Shoreglass
             string t = mes.ToString("MMMM yyyy", es);
             titulo.Text = char.ToUpper(t[0]) + t.Substring(1);
             dias.Children.Clear();
-            foreach (string d in new[] { "L", "M", "M", "J", "V", "S", "D" })
+            foreach (string d in Tr.Es ? new[] { "L", "M", "M", "J", "V", "S", "D" } : new[] { "M", "T", "W", "T", "F", "S", "S" })
                 dias.Children.Add(new TextBlock { Text = d, Foreground = Ui.Blanco(140), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
             DateTime x = mes.AddDays(-(((int)mes.DayOfWeek + 6) % 7));
             for (int i = 0; i < 42; i++, x = x.AddDays(1))
@@ -230,11 +230,11 @@ namespace Shoreglass
         internal static string Hace(DateTime t, DateTime ahora)
         {
             double m = (ahora - t).TotalMinutes;
-            if (m < 1) return "ahora";
-            if (m < 60) return "hace " + (int)m + " min";
-            if (t.Date == ahora.Date) return "hace " + (int)(m / 60) + " h";
-            if (t.Date == ahora.Date.AddDays(-1)) return "ayer " + t.ToString("HH:mm", es);
-            return t.ToString((ahora.Date - t.Date).TotalDays < 7 ? "ddd HH:mm" : "d MMM", es).Replace(".", "");
+            if (m < 1) return Tr.E("ahora", "now");
+            if (m < 60) return Tr.E("hace ", "") + (int)m + Tr.E(" min", " min ago");
+            if (t.Date == ahora.Date) return Tr.E("hace ", "") + (int)(m / 60) + Tr.E(" h", " h ago");
+            if (t.Date == ahora.Date.AddDays(-1)) return Tr.E("ayer ", "yesterday ") + t.ToString("HH:mm", es);
+            return t.ToString((ahora.Date - t.Date).TotalDays < 7 ? "ddd HH:mm" : Tr.E("d MMM", "MMM d"), es).Replace(".", "");
         }
 
         void Actualizar()
@@ -288,7 +288,7 @@ namespace Shoreglass
             foreach (var a in l.Take(n)) todos.Children.Add(Tarjeta(a));
             if (l.Count > n)
             {
-                var t = Ui.Texto("Ver " + (l.Count - n) + " más", 12.5, false, 200);
+                var t = Ui.Texto(Tr.E("Ver ", "Show ") + (l.Count - n) + Tr.E(" más", " more"), 12.5, false, 200);
                 t.HorizontalAlignment = HorizontalAlignment.Center;
                 var b = Ui.Boton(t, delegate { cuantos[de.Id] = n + DeAUna; Llenar(); });
                 b.Height = 28; b.Margin = new Thickness(0, 0, 4, 0);

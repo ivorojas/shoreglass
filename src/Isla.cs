@@ -201,7 +201,7 @@ namespace Shoreglass
 
         void Terminar()
         {
-            aviso = null; mas = 0; fin = "Se terminó el timer"; llamada = tapada;
+            aviso = null; mas = 0; fin = Tr.E("Se terminó el timer", "Timer finished"); llamada = tapada;
             hasta = DateTime.Now.AddMilliseconds(12000);
             Ir(Modo.Aviso, true);
         }
@@ -493,8 +493,8 @@ namespace Shoreglass
                 if (p) { texto = "Timer"; cual = Ui.Dibujo(DReloj, 20, Naranja); } else lados.Add(Al(Ui.Dibujo(DReloj, 15, Naranja), 10, 0, 0, 0));
                 lados.Add(Al(t, p ? 8 : 4, 0, 2, 1)); extra += p ? 60 : 78;
             }
-            if (HayMic) { if (primero()) { texto = Ui.Corto(mic, 40); cual = Ui.Dibujo(DMic, 20, Verde); } else { lados.Add(Al(new Ellipse { Width = 9, Height = 9, Fill = Verde, VerticalAlignment = VerticalAlignment.Center, ToolTip = mic + " está usando el micrófono" }, 10, 0, 3, 0)); extra += 22; } }
-            if (archivos.Count > 0) { string c = archivos.Count == 1 ? "1 archivo" : archivos.Count + " archivos"; if (primero()) { texto = c; cual = Ui.Dibujo(DCarpeta, 20); } else { lados.Add(Al(Ui.Dibujo(DCarpeta, 15, Ui.Blanco(210)), 10, 0, 0, 0)); lados.Add(Al(Ui.Texto(archivos.Count.ToString(), 13, true, 220), 3, 0, 2, 1)); extra += 38; } }
+            if (HayMic) { if (primero()) { texto = Ui.Corto(mic, 40); cual = Ui.Dibujo(DMic, 20, Verde); } else { lados.Add(Al(new Ellipse { Width = 9, Height = 9, Fill = Verde, VerticalAlignment = VerticalAlignment.Center, ToolTip = mic + Tr.E(" está usando el micrófono", " is using the microphone") }, 10, 0, 3, 0)); extra += 22; } }
+            if (archivos.Count > 0) { string c = archivos.Count == 1 ? Tr.E("1 archivo", "1 file") : archivos.Count + Tr.E(" archivos", " files"); if (primero()) { texto = c; cual = Ui.Dibujo(DCarpeta, 20); } else { lados.Add(Al(Ui.Dibujo(DCarpeta, 15, Ui.Blanco(210)), 10, 0, 0, 0)); lados.Add(Al(Ui.Texto(archivos.Count.ToString(), 13, true, 220), 3, 0, 2, 1)); extra += 38; } }
             if (HayMusica && !principal && primero()) { texto = Ui.Corto(tema.Titulo, 60); cual = Tapa(tema.Tapa, 28, 8); lados.Add(Al(Ondas(18, tema.Sonando), 8, 0, 2, 0)); extra += 42; }
             d.Children.Add(Al(cual ?? new Border(), 10, 0, 0, 0, Dock.Left));
             var der = new StackPanel { Orientation = Orientation.Horizontal };
@@ -513,7 +513,7 @@ namespace Shoreglass
             string t1, t2;
             FrameworkElement ic;
             var a = aviso;
-            if (a == null) { t1 = fin ?? ""; t2 = "Tocá para cerrarlo"; ic = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(12), Background = Naranja, Child = Ui.Dibujo(DReloj, 21, Brushes.White) }; }
+            if (a == null) { t1 = fin ?? ""; t2 = Tr.E("Tocá para cerrarlo", "Click to dismiss"); ic = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(12), Background = Naranja, Child = Ui.Dibujo(DReloj, 21, Brushes.White) }; }
             else
             {
                 t1 = a.Titulo != "" ? a.Titulo : a.De.Nombre; t2 = a.Texto != "" ? a.Texto : a.De.Nombre;
@@ -561,8 +561,8 @@ namespace Shoreglass
             var g = new Grid();
             g.Children.Add(new Rectangle { RadiusX = 18, RadiusY = 18, Stroke = Ui.Blanco(140), StrokeThickness = 1.6, StrokeDashArray = new DoubleCollection { 4, 4 }, Fill = Ui.Blanco(16) });
             var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            var a = Ui.Texto("Soltalo acá", 15, true); a.HorizontalAlignment = HorizontalAlignment.Center;
-            var b = Ui.Texto("Queda guardado para arrastrarlo después a otra ventana", 12.5, false, 180); b.HorizontalAlignment = HorizontalAlignment.Center;
+            var a = Ui.Texto(Tr.E("Soltalo acá", "Drop it here"), 15, true); a.HorizontalAlignment = HorizontalAlignment.Center;
+            var b = Ui.Texto(Tr.E("Queda guardado para arrastrarlo después a otra ventana", "It stays here so you can drag it to another window later"), 12.5, false, 180); b.HorizontalAlignment = HorizontalAlignment.Center;
             t.Children.Add(a); t.Children.Add(b); g.Children.Add(t);
             return g;
         }
@@ -610,7 +610,7 @@ namespace Shoreglass
             poner(); alTic += poner;
             s.Children.Add(linea);
             var m = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 5, 0, 0) };
-            m.Children.Add(Mando(DAtras, 19, t.Anterior, "Anterior", Musica.Anterior)); m.Children.Add(Mando(t.Sonando ? DPausa : DSeguir, 24, t.Pausa, t.Sonando ? "Pausar" : "Seguir", Musica.Pausa)); m.Children.Add(Mando(DAdelante, 19, t.Siguiente, "Siguiente", Musica.Siguiente));
+            m.Children.Add(Mando(DAtras, 19, t.Anterior, Tr.E("Anterior", "Previous"), Musica.Anterior)); m.Children.Add(Mando(t.Sonando ? DPausa : DSeguir, 24, t.Pausa, t.Sonando ? Tr.E("Pausar", "Pause") : Tr.E("Seguir", "Resume"), Musica.Pausa)); m.Children.Add(Mando(DAdelante, 19, t.Siguiente, Tr.E("Siguiente", "Next"), Musica.Siguiente));
             s.Children.Add(m);
             return s;
         }
@@ -622,11 +622,11 @@ namespace Shoreglass
             bool mudo = Sonido.MicMudo;
             Border b = null;
             b = Ui.Boton(Ui.Dibujo(DMic, 18, mudo ? new SolidColorBrush(Color.FromRgb(240, 90, 90)) : Brushes.White), delegate { Sonido.SilenciarMic(!Sonido.MicMudo); Task.Delay(250).ContinueWith(delegate { Hilo(Rehacer); }); }, null, 40, 17);
-            b.Width = b.Height = 34; b.VerticalAlignment = VerticalAlignment.Center; b.ToolTip = mudo ? "Volver a usar el micrófono" : "Silenciar el micrófono";
+            b.Width = b.Height = 34; b.VerticalAlignment = VerticalAlignment.Center; b.ToolTip = mudo ? Tr.E("Volver a usar el micrófono", "Unmute the microphone") : Tr.E("Silenciar el micrófono", "Mute the microphone");
             d.Children.Add(Al(b, 0, 0, 0, 0, Dock.Right));
             var s = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             var q = Ui.Texto("", 12.5, false, 185);
-            Action poner = delegate { q.Text = (mudo ? "Micrófono silenciado, " : "Usando el micrófono, ") + Reloj((DateTime.Now - micDesde).TotalSeconds); };
+            Action poner = delegate { q.Text = (mudo ? Tr.E("Micrófono silenciado, ", "Microphone muted, ") : Tr.E("Usando el micrófono, ", "Using the microphone, ")) + Reloj((DateTime.Now - micDesde).TotalSeconds); };
             poner(); alTic += poner;
             s.Children.Add(Ui.Texto(Ui.Corto(mic, 40), 14, true)); s.Children.Add(q);
             d.Children.Add(Al(s, 14, 0, 8, 0));
@@ -650,13 +650,13 @@ namespace Shoreglass
             Action cambio = delegate { Rehacer(); };
             if (Cuenta.Hay)
             {
-                bot.Children.Add(Chapa("+1", delegate { Cuenta.Sumar(1); cambio(); }, "Un minuto más")); bot.Children.Add(Chapa(Cuenta.Pausada ? "Seguir" : "Pausar", delegate { Cuenta.Pausar(); cambio(); })); bot.Children.Add(Chapa("Sacar", delegate { Cuenta.Sacar(); cambio(); }));
+                bot.Children.Add(Chapa("+1", delegate { Cuenta.Sumar(1); cambio(); }, Tr.E("Un minuto más", "One more minute"))); bot.Children.Add(Chapa(Cuenta.Pausada ? Tr.E("Seguir", "Resume") : Tr.E("Pausar", "Pause"), delegate { Cuenta.Pausar(); cambio(); })); bot.Children.Add(Chapa(Tr.E("Sacar", "Remove"), delegate { Cuenta.Sacar(); cambio(); }));
                 var t = Ui.Texto(Cuenta.Texto, 18, true);
                 alTic += delegate { if (Cuenta.Hay) t.Text = Cuenta.Texto; };
                 d.Children.Add(Al(bot, 0, 0, 0, 0, Dock.Right)); d.Children.Add(Al(t, 12, 0, 0, 1));
                 return d;
             }
-            foreach (int m in new[] { 5, 10, 25, 60 }) { int n = m; bot.Children.Add(Chapa(m == 60 ? "1 h" : m + "", delegate { Cuenta.Poner(n); cambio(); }, "Timer de " + (m == 60 ? "una hora" : m + " minutos"))); }
+            foreach (int m in new[] { 5, 10, 25, 60 }) { int n = m; bot.Children.Add(Chapa(m == 60 ? "1 h" : m + "", delegate { Cuenta.Poner(n); cambio(); }, Tr.E("Timer de ", "") + (m == 60 ? Tr.E("una hora", "1 hour timer") : m + Tr.E(" minutos", " minute timer")))); }
             d.Children.Add(Al(bot, 0, 0, 0, 0, Dock.Right)); d.Children.Add(Al(Ui.Texto("Timer", 14, true), 12, 0, 0, 1));
             return d;
         }
@@ -708,9 +708,9 @@ namespace Shoreglass
         {
             var s = new StackPanel { Margin = new Thickness(20, 10, 16, 0) };
             var cab = new DockPanel { Height = 26 };
-            cab.Children.Add(Al(Chapa("Vaciar", delegate { archivos.Clear(); Contar(); }, "Solo los saca de acá, no los borra"), 0, 0, 0, 0, Dock.Right));
-            var todos = Ui.Texto(archivos.Count == 1 ? "1 archivo" : archivos.Count + " archivos", 14, true);
-            var asa = new Border { Background = Brushes.Transparent, Child = todos, Cursor = Cursors.Hand, ToolTip = archivos.Count > 1 ? "Arrastrá desde acá para llevártelos todos" : null };
+            cab.Children.Add(Al(Chapa(Tr.E("Vaciar", "Clear"), delegate { archivos.Clear(); Contar(); }, Tr.E("Solo los saca de acá, no los borra", "Only removes them from here, it does not delete them")), 0, 0, 0, 0, Dock.Right));
+            var todos = Ui.Texto(archivos.Count == 1 ? Tr.E("1 archivo", "1 file") : archivos.Count + Tr.E(" archivos", " files"), 14, true);
+            var asa = new Border { Background = Brushes.Transparent, Child = todos, Cursor = Cursors.Hand, ToolTip = archivos.Count > 1 ? Tr.E("Arrastrá desde acá para llevártelos todos", "Drag from here to take them all") : null };
             Agarrar(asa, delegate { return archivos.ToArray(); });
             cab.Children.Add(asa);
             s.Children.Add(cab);

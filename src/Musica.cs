@@ -185,7 +185,7 @@ namespace Shoreglass
             return new Tema
             {
                 App = quien ?? "",
-                Titulo = ficha.Titulo == "" ? "Sin título" : ficha.Titulo, Artista = ficha.Artista, Tapa = ficha.Tapa, Sonando = Como(s) == Estado.Playing,
+                Titulo = ficha.Titulo == "" ? Tr.E("Sin título", "Untitled") : ficha.Titulo, Artista = ficha.Artista, Tapa = ficha.Tapa, Sonando = Como(s) == Estado.Playing,
                 Anterior = c.IsPreviousEnabled, Siguiente = c.IsNextEnabled, Pausa = c.IsPlayPauseToggleEnabled || c.IsPauseEnabled || c.IsPlayEnabled
             };
         }

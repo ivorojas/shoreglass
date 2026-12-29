@@ -453,7 +453,7 @@ namespace Shoreglass
             pieza = ConMarcas();
             con = con && pizarra.Marcas.Count > 0;
             Es = Paso.Suelta; escape = true;
-            Copiar(pieza, delegate(bool ok) { if (Barra_ != null) Barra_.Mensaje(ok ? Iconos.Tilde : Iconos.Cruz, ok ? con ? "Copiada con las marcas" : "Copiada" : "No se pudo copiar", ok ? 1300 : 3000, null); });
+            Copiar(pieza, delegate(bool ok) { if (Barra_ != null) Barra_.Mensaje(ok ? Iconos.Tilde : Iconos.Cruz, ok ? con ? Tr.E("Copiada con las marcas", "Copied with your marks") : Tr.E("Copiada", "Copied") : Tr.E("No se pudo copiar", "Could not copy"), ok ? 1300 : 3000, null); });
             Irse();
         }
 
@@ -472,8 +472,8 @@ namespace Shoreglass
                 d.BeginInvoke((Action)delegate
                 {
                     if (Barra_ != b || b == null) return;
-                    if (donde == null) b.Mensaje(Iconos.Cruz, "No se pudo guardar", 3000, null);
-                    else b.Mensaje(Iconos.Tilde, "Guardada. Tocá para verla", 3500, delegate { MostrarArchivo(donde); Cerrar(); });
+                    if (donde == null) b.Mensaje(Iconos.Cruz, Tr.E("No se pudo guardar", "Could not save"), 3000, null);
+                    else b.Mensaje(Iconos.Tilde, Tr.E("Guardada. Tocá para verla", "Saved. Click to see it"), 3500, delegate { MostrarArchivo(donde); Cerrar(); });
                 });
             });
             Registro.Uso("captura: guardar");
@@ -481,7 +481,7 @@ namespace Shoreglass
 
         internal static string Escribir(Foto f)
         {
-            string c = Carpeta(), n = Path.Combine(c, "Captura de pantalla " + DateTime.Now.ToString("yyyy-MM-dd HHmmss"));
+            string c = Carpeta(), n = Path.Combine(c, Tr.E("Captura de pantalla ", "Screenshot ") + DateTime.Now.ToString("yyyy-MM-dd HHmmss"));
             Directory.CreateDirectory(c);
             string r = n + ".png";
             for (int i = 2; File.Exists(r); i++) r = n + " (" + i + ").png";
@@ -495,7 +495,7 @@ namespace Shoreglass
         {
             var f = pieza; var b = Barra_;
             if (f == null || b == null) return;
-            b.Mensaje(Iconos.Texto, "Leyendo el texto", 20000, null);
+            b.Mensaje(Iconos.Texto, Tr.E("Leyendo el texto", "Reading the text"), 20000, null);
             Task.Run(async delegate
             {
                 string t = null; bool ok = false, falla = false;
@@ -504,9 +504,9 @@ namespace Shoreglass
                 var nada = d.BeginInvoke((Action)delegate
                 {
                     if (Barra_ != b) return;
-                    if (falla || t == null) b.Mensaje(Iconos.Cruz, "Windows no tiene instalado el lector de texto", 4000, null);
-                    else if (t == "") b.Mensaje(Iconos.Cruz, "No encontré texto", 2200, null);
-                    else b.Mensaje(ok ? Iconos.Tilde : Iconos.Cruz, ok ? "Texto copiado" : "No se pudo copiar", 1800, null);
+                    if (falla || t == null) b.Mensaje(Iconos.Cruz, Tr.E("Windows no tiene instalado el lector de texto", "Windows does not have text recognition installed"), 4000, null);
+                    else if (t == "") b.Mensaje(Iconos.Cruz, Tr.E("No encontré texto", "No text found"), 2200, null);
+                    else b.Mensaje(ok ? Iconos.Tilde : Iconos.Cruz, ok ? Tr.E("Texto copiado", "Text copied") : Tr.E("No se pudo copiar", "Could not copy"), 1800, null);
                 });
             });
             Registro.Uso("captura: texto");
@@ -567,7 +567,7 @@ namespace Shoreglass
             var id = new Guid("b7bede81-df94-4682-a7d8-57a52620b86f");
             IntPtr s;
             if (SHGetKnownFolderPath(ref id, 0, IntPtr.Zero, out s) == 0) try { return Marshal.PtrToStringUni(s); } finally { Marshal.FreeCoTaskMem(s); }
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Capturas de pantalla");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), Tr.E("Capturas de pantalla", "Screenshots"));
         }
     }
 

@@ -112,8 +112,8 @@ namespace Shoreglass
 
         static readonly string[] deEntrada =
         {
-            "microsoft edge", "copilot", "outlook", "microsoft store", "configuracion", "fotos", "xbox", "solitaire & casual games", "paint", "linkedin",
-            "calculadora", "reloj", "bloc de notas", "herramienta recortes", "explorador de archivos", "google chrome"
+            "microsoft edge", "copilot", "outlook", "microsoft store", Tr.E("configuracion", "settings"), Tr.E("fotos", "photos"), "xbox", "solitaire & casual games", "paint", "linkedin",
+            Tr.E("calculadora", "calculator"), Tr.E("reloj", "clock"), Tr.E("bloc de notas", "notepad"), Tr.E("herramienta recortes", "snipping tool"), Tr.E("explorador de archivos", "file explorer"), "google chrome"
         };
 
         // La primera vez, el Inicio arranca con lo mismo que trae anclado el de Windows.
@@ -374,7 +374,7 @@ namespace Shoreglass
             Avisos.Cambio += delegate { int n = Avisos.SinVer; if (n != SinVer) d.BeginInvoke((Action)delegate { SinVer = n; Redibujar(); }); };
             Progreso.Cambio += delegate { d.BeginInvoke((Action)delegate { foreach (var b in Barras) if (b.Visible_) { b.Redibujar(); b.Refrescar(); } }); };
             Avisos.Empezar();
-            Bandeja.Propio = new IconoOculto { Texto = "Shoreglass: doble clic para los ajustes, clic derecho para cerrarla", Tocado = delegate(bool derecho, bool doble) { d.BeginInvoke((Action)delegate { if (derecho) MenuPropio(); else if (doble) Abrir(Barra.Tipo.Ajustes); }); } };
+            Bandeja.Propio = new IconoOculto { Texto = Tr.E("Shoreglass: doble clic para los ajustes, clic derecho para cerrarla", "Shoreglass: double-click for settings, right-click for more"), Tocado = delegate(bool derecho, bool doble) { d.BeginInvoke((Action)delegate { if (derecho) MenuPropio(); else if (doble) Abrir(Barra.Tipo.Ajustes); }); } };
             Catalogo.AlTenerIconos = PanelInicio.PonerIconos;
             Catalogo.Buscar(d, delegate { Ajustes.PrimerosAnclados(Catalogo.Todas); Pronto(); Recientes.Preparar(Ajustes.Fijados.ToList()); d.BeginInvoke((Action)Calentar, DispatcherPriority.ApplicationIdle); });
             Consumo();

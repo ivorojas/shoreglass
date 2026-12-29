@@ -71,7 +71,7 @@ namespace Shoreglass
         static string Url(Lugar_ l)
         {
             return "https://api.open-meteo.com/v1/forecast?latitude=" + l.Lat.ToString("0.00", ci) + "&longitude=" + l.Lon.ToString("0.00", ci) + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m"
-                + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=6";
+                + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=6" + (Tr.Metrico ? "" : "&temperature_unit=fahrenheit&wind_speed_unit=mph");
         }
 
         // ---------- la ciudad ----------
@@ -81,7 +81,7 @@ namespace Shoreglass
         // Desde otro hilo.
         public static List<Lugar_> Buscar(string que)
         {
-            var o = Json.Leer(Traer("https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&format=json&name=" + Uri.EscapeDataString(que)));
+            var o = Json.Leer(Traer("https://geocoding-api.open-meteo.com/v1/search?count=6&language=" + Tr.E("es", "en") + "&format=json&name=" + Uri.EscapeDataString(que)));
             return Json.Lista(o, "results").Select(z => new Lugar_ { Nombre = Json.Texto(z, "name"), Zona = string.Join(", ", new[] { Json.Texto(z, "admin1"), Json.Texto(z, "country") }.Where(q => q != "" && q != Json.Texto(z, "name")).Distinct()), Lat = Json.Numero(z, "latitude"), Lon = Json.Numero(z, "longitude") }).ToList();
         }
 
@@ -142,7 +142,7 @@ namespace Shoreglass
 
         public static string Nombre(int c)
         {
-            return c == 0 ? "Despejado" : c == 1 ? "Casi despejado" : c == 2 ? "Algo nublado" : c == 3 ? "Nublado" : c <= 48 ? "Niebla" : c <= 57 ? "Llovizna" : c <= 63 ? "Lluvia" : c <= 65 ? "Lluvia fuerte" : c <= 67 ? "Lluvia helada" : c <= 77 ? "Nieve" : c <= 81 ? "Chaparrones" : c == 82 ? "Chaparrón fuerte" : c <= 86 ? "Nieve" : c <= 95 ? "Tormenta" : "Tormenta fuerte";
+            return c == 0 ? Tr.E("Despejado", "Clear") : c == 1 ? Tr.E("Casi despejado", "Mostly clear") : c == 2 ? Tr.E("Algo nublado", "Partly cloudy") : c == 3 ? Tr.E("Nublado", "Cloudy") : c <= 48 ? Tr.E("Niebla", "Fog") : c <= 57 ? Tr.E("Llovizna", "Drizzle") : c <= 63 ? Tr.E("Lluvia", "Rain") : c <= 65 ? Tr.E("Lluvia fuerte", "Heavy rain") : c <= 67 ? Tr.E("Lluvia helada", "Freezing rain") : c <= 77 ? Tr.E("Nieve", "Snow") : c <= 81 ? Tr.E("Chaparrones", "Showers") : c == 82 ? Tr.E("Chaparrón fuerte", "Heavy showers") : c <= 86 ? Tr.E("Nieve", "Snow") : c <= 95 ? Tr.E("Tormenta", "Thunderstorm") : Tr.E("Tormenta fuerte", "Severe storm");
         }
 
         public static string Dibujo(int c, bool dia)
@@ -151,7 +151,7 @@ namespace Shoreglass
         }
 
         public static string Grados(double g) { return Math.Round(g, MidpointRounding.AwayFromZero).ToString("0", ci).Replace("-0", "0") + "°"; }
-        public static string Uv(double u) { u = Math.Round(u); return u < 3 ? "bajo" : u < 6 ? "moderado" : u < 8 ? "alto" : u < 11 ? "muy alto" : "extremo"; }
+        public static string Uv(double u) { u = Math.Round(u); return u < 3 ? Tr.E("bajo", "low") : u < 6 ? Tr.E("moderado", "moderate") : u < 8 ? Tr.E("alto", "high") : u < 11 ? Tr.E("muy alto", "very high") : Tr.E("extremo", "extreme"); }
 
         internal static void Fijar(Datos d) { actual = d; lugar = d == null ? null : d.Donde; Avisar(); }
     }

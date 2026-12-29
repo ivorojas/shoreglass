@@ -36,7 +36,7 @@ namespace Shoreglass
         {
             jefe = j;
             buscar = new TextBox { Style = (Style)Ui.r["Buscador"], Background = Brushes.Transparent };
-            pista = Ui.Texto("Buscar apps y ajustes", 15, false, 130);
+            pista = Ui.Texto(Tr.E("Buscar apps y ajustes", "Search apps and settings"), 15, false, 130);
             pista.IsHitTestVisible = false; pista.Margin = new Thickness(3, 0, 0, 0);
             var g = new Grid();
             g.Children.Add(pista); g.Children.Add(buscar);
@@ -299,11 +299,11 @@ namespace Shoreglass
         void Derecho(Programa a)
         {
             var m = Ui.NuevoMenu();
-            Ui.Opcion(m, "Abrir", delegate { Abrir(a); });
+            Ui.Opcion(m, Tr.E("Abrir", "Open"), delegate { Abrir(a); });
             bool en = jefe.Ajustes.Anclados.Any(z => z.EsEl(a));
-            Ui.Opcion(m, en ? "Quitar de anclados" : "Anclar arriba", delegate { jefe.Ajustes.Anclar(a); Llenar(); });
+            Ui.Opcion(m, en ? Tr.E("Quitar de anclados", "Unpin") : Tr.E("Anclar arriba", "Pin to top"), delegate { jefe.Ajustes.Anclar(a); Llenar(); });
             bool barra = jefe.Ajustes.Fijados.Any(z => z.EsEl(a));
-            Ui.Opcion(m, barra ? "Desfijar de la barra" : "Fijar en la barra", delegate { jefe.Fijar(new Programa { Id = a.Id, Exe = a.Exe, Abrir = a.Abrir, Nombre = a.Nombre, Fijado = barra }); });
+            Ui.Opcion(m, barra ? Tr.E("Desfijar de la barra", "Unpin from the bar") : Tr.E("Fijar en la barra", "Pin to the bar"), delegate { jefe.Fijar(new Programa { Id = a.Id, Exe = a.Exe, Abrir = a.Abrir, Nombre = a.Nombre, Fijado = barra }); });
             m.PlacementTarget = this; m.Placement = PlacementMode.MousePoint;
             m.IsOpen = true;
         }
@@ -344,7 +344,7 @@ namespace Shoreglass
             rollo.ScrollToTop();
             if (q != "") { Resultados(q); return; }
 
-            if (jefe.Ajustes.Anclados.Count > 0) Titulo("Anclado");
+            if (jefe.Ajustes.Anclados.Count > 0) Titulo(Tr.E("Anclado", "Pinned"));
             grilla = new UniformGrid { Columns = Columnas };
             foreach (var x in jefe.Ajustes.Anclados)
             {
@@ -364,8 +364,8 @@ namespace Shoreglass
             }
             cuerpo.Children.Add(grilla);
 
-            Titulo("Todas las apps");
-            if (Catalogo.Todas == null) { cuerpo.Children.Add(new TextBlock { Text = "Buscando…", Foreground = Ui.Blanco(150), Margin = new Thickness(8, 2, 0, 10), FontSize = 13 }); return; }
+            Titulo(Tr.E("Todas las apps", "All apps"));
+            if (Catalogo.Todas == null) { cuerpo.Children.Add(new TextBlock { Text = Tr.E("Buscando…", "Searching…"), Foreground = Ui.Blanco(150), Margin = new Thickness(8, 2, 0, 10), FontSize = 13 }); return; }
             cuerpo.Children.Add(lista = new ListaPerezosa(this, Catalogo.Todas, An - 40));
         }
 
@@ -564,11 +564,11 @@ namespace Shoreglass
                 Action ir = delegate { Close(); Apps.Abrir(t.Item3); };
                 l.Add(Tuple.Create<int, int, Func<Border>, Action>(t.Item1 * 2 + 1, t.Item2.Length, delegate { return Fila(Ui.Dibujo(Dibujos.Tuerca, 20), t.Item2, "Windows", ir, null); }, ir));
             }
-            Titulo(l.Count == 0 ? "No encontré nada con “" + buscar.Text.Trim() + "”" : "Resultados");
+            Titulo(l.Count == 0 ? Tr.E("No encontré nada con “", "Nothing found for “") + buscar.Text.Trim() + "”" : Tr.E("Resultados", "Results"));
             foreach (var r in l.OrderBy(z => z.Item1).ThenBy(z => z.Item2).Take(9)) Agregar(r.Item3(), r.Item4);
             string texto = buscar.Text.Trim();
             Action archivos = delegate { Close(); Apps.Abrir("search-ms:query=" + Uri.EscapeDataString(texto)); };
-            Agregar(Fila(Ui.Dibujo(Dibujos.Lupa, 18), "Buscar “" + Ui.Corto(texto, 40) + "” en tus archivos", null, archivos, null), archivos);
+            Agregar(Fila(Ui.Dibujo(Dibujos.Lupa, 18), Tr.E("Buscar “", "Search “") + Ui.Corto(texto, 40) + Tr.E("” en tus archivos", "” in your files"), null, archivos, null), archivos);
             Marcar(0);
         }
 
@@ -650,7 +650,7 @@ namespace Shoreglass
             ap = Ui.Boton(Ui.Dibujo(Dibujos.Apagar, 19), delegate { Apagado(ap); });
             var aj = Ui.Boton(Ui.Dibujo(Dibujos.Tuerca, 19), delegate { Close(); Apps.Abrir("ms-settings:"); });
             var es = Ui.Boton(Ui.Dibujo(Mapa.Dibujo, 19), delegate { jefe.Abrir(Barra.Tipo.Escenas); });
-            ap.Width = aj.Width = es.Width = 44; ap.ToolTip = "Apagar"; aj.ToolTip = "Configuración de Windows"; es.ToolTip = "Escenas";
+            ap.Width = aj.Width = es.Width = 44; ap.ToolTip = Tr.E("Apagar", "Shut down"); aj.ToolTip = Tr.E("Configuración de Windows", "Windows settings"); es.ToolTip = Tr.E("Escenas", "Scenes");
             DockPanel.SetDock(ap, Dock.Right); DockPanel.SetDock(aj, Dock.Right); DockPanel.SetDock(es, Dock.Right);
             string n = Nombre();
             var circulo = new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = new SolidColorBrush(Ui.Azul), Child = new TextBlock { Text = n.Substring(0, 1).ToUpper(), Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
@@ -668,12 +668,12 @@ namespace Shoreglass
         {
             var m = Ui.NuevoMenu();
             Action<string> cerrar = delegate(string a) { Process.Start(new ProcessStartInfo("shutdown.exe", a) { UseShellExecute = false, CreateNoWindow = true }); };
-            Ui.Opcion(m, "Bloquear", delegate { Close(); LockWorkStation(); });
-            Ui.Opcion(m, "Suspender", delegate { Close(); ThreadPool.QueueUserWorkItem(delegate { SetSuspendState(false, false, false); }); });
-            Ui.Opcion(m, "Cerrar sesión", delegate { cerrar("/l"); });
+            Ui.Opcion(m, Tr.E("Bloquear", "Lock"), delegate { Close(); LockWorkStation(); });
+            Ui.Opcion(m, Tr.E("Suspender", "Sleep"), delegate { Close(); ThreadPool.QueueUserWorkItem(delegate { SetSuspendState(false, false, false); }); });
+            Ui.Opcion(m, Tr.E("Cerrar sesión", "Sign out"), delegate { cerrar("/l"); });
             Ui.Raya(m);
-            Ui.Opcion(m, "Reiniciar", delegate { cerrar("/r /t 0"); });
-            Ui.Opcion(m, "Apagar", delegate { cerrar("/s /hybrid /t 0"); });
+            Ui.Opcion(m, Tr.E("Reiniciar", "Restart"), delegate { cerrar("/r /t 0"); });
+            Ui.Opcion(m, Tr.E("Apagar", "Shut down"), delegate { cerrar("/s /hybrid /t 0"); });
             m.PlacementTarget = donde; m.Placement = PlacementMode.Top;
             m.IsOpen = true;
         }

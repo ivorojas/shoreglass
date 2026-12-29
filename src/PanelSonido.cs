@@ -186,7 +186,7 @@ namespace Shoreglass
             var seguir = Ui.Dibujo(Dibujos.Derecha, 14, Ui.Blanco(170));
             DockPanel.SetDock(perillas, Dock.Left); DockPanel.SetDock(seguir, Dock.Right); DockPanel.SetDock(muestra, Dock.Right);
             cadaApp.Children.Add(perillas); cadaApp.Children.Add(seguir); cadaApp.Children.Add(muestra);
-            cadaApp.Children.Add(Ui.Texto("Volumen de cada app", 13.5, false));
+            cadaApp.Children.Add(Ui.Texto(Tr.E("Volumen de cada app", "Volume per app"), 13.5, false));
             var irApps = Ui.Boton(cadaApp, delegate { Ir(PaginaApps()); });
             irApps.Height = 38; irApps.Margin = new Thickness(0, 0, 0, 4);
             s.Children.Add(irApps);
@@ -200,7 +200,7 @@ namespace Shoreglass
                 var ob = Ui.Texto(pila.Detalle, 12.5, false, 175);
                 var sb = Ui.Dibujo(Dibujos.Derecha, 14, Ui.Blanco(170)); sb.Margin = new Thickness(8, 0, 0, 0);
                 DockPanel.SetDock(ib, Dock.Left); DockPanel.SetDock(sb, Dock.Right); DockPanel.SetDock(ob, Dock.Right);
-                fb.Children.Add(ib); fb.Children.Add(sb); fb.Children.Add(ob); fb.Children.Add(Ui.Texto("Batería " + pila.Porciento + " %", 13.5, false));
+                fb.Children.Add(ib); fb.Children.Add(sb); fb.Children.Add(ob); fb.Children.Add(Ui.Texto(Tr.E("Batería ", "Battery ") + pila.Porciento + " %", 13.5, false));
                 var irPila = Ui.Boton(fb, delegate { Afuera("ms-settings:batterysaver"); });
                 irPila.Height = 38; irPila.Margin = new Thickness(0, 0, 0, 4);
                 s.Children.Add(irPila);
@@ -214,8 +214,8 @@ namespace Shoreglass
                 if (v < 0 || v == brillo.Valor) return;
                 brillo.Valor = v; brillo.Mueve(v);
             });
-            sol.Width = sol.Height = 34; sol.VerticalAlignment = VerticalAlignment.Center; sol.ToolTip = "Brillo";
-            sol.ToolTipOpening += delegate { int v = Brillo.PorDefecto(pantalla); sol.ToolTip = v < 0 ? "Brillo del monitor, el mismo que cambian sus botones" : "Volver al valor por defecto: " + v; };
+            sol.Width = sol.Height = 34; sol.VerticalAlignment = VerticalAlignment.Center; sol.ToolTip = Tr.E("Brillo", "Brightness");
+            sol.ToolTipOpening += delegate { int v = Brillo.PorDefecto(pantalla); sol.ToolTip = v < 0 ? Tr.E("Brillo del monitor, el mismo que cambian sus botones", "Monitor brightness, the same one its buttons change") : Tr.E("Volver al valor por defecto: ", "Back to the default: ") + v; };
             brillo.Mueve = delegate(int v) { Brillo.Poner(pantalla, v); numeroBrillo.Text = v.ToString(); };
             var arribaB = new DockPanel { Height = 18, Margin = new Thickness(10, 0, 6, 0) };
             DockPanel.SetDock(numeroBrillo, Dock.Right);
@@ -234,7 +234,7 @@ namespace Shoreglass
             };
             s.Children.Add(filaBrillo);
 
-            var t = Ui.Texto("Escuchar por", 12.5, false, 170);
+            var t = Ui.Texto(Tr.E("Escuchar por", "Listen on"), 12.5, false, 170);
             t.Height = 18; t.Margin = new Thickness(6, 5, 0, 3);
             s.Children.Add(t);
             rolloSalidas = new Rollo(salidas);
@@ -253,12 +253,12 @@ namespace Shoreglass
 
             s.Children.Add(new Rectangle { Height = 1, Fill = Ui.Blanco(34), Margin = new Thickness(2, 10, 2, 10) });
             var g = new UniformGrid { Rows = 2, Columns = 2, Height = 120, Margin = new Thickness(-4, 0, -4, 0) };
-            g.Children.Add(Grande(circuloRed, "Red", estadoRed, true, delegate { Ir(PaginaRed()); }));
+            g.Children.Add(Grande(circuloRed, Tr.E("Red", "Network"), estadoRed, true, delegate { Ir(PaginaRed()); }));
             g.Children.Add(Grande(circuloAzul, "Bluetooth", estadoAzul, true, delegate { Ir(PaginaBluetooth()); }));
-            g.Children.Add(Grande(circuloLuna, "Luz nocturna", estadoLuna, false, delegate { Afuera("ms-settings:nightlight"); }));
+            g.Children.Add(Grande(circuloLuna, Tr.E("Luz nocturna", "Night light"), estadoLuna, false, delegate { Afuera("ms-settings:nightlight"); }));
             var tuerca = Circulo();
             Pintar(tuerca, Dibujos.Tuerca, false);
-            g.Children.Add(Grande(tuerca, "Configuración", Ui.Texto("De Windows", 11.5, false, 175), false, delegate { Afuera("ms-settings:"); }));
+            g.Children.Add(Grande(tuerca, Tr.E("Configuración", "Settings"), Ui.Texto(Tr.E("De Windows", "From Windows"), 11.5, false, 175), false, delegate { Afuera("ms-settings:"); }));
             s.Children.Add(g);
             Pintar(circuloAzul, Dibujos.Azul, false);
             LeerLuna();
@@ -307,7 +307,7 @@ namespace Shoreglass
         void LeerLuna()
         {
             bool? luna = LuzNocturna.Prendida();
-            estadoLuna.Text = luna == null ? "Ajustar" : luna.Value ? "Prendida" : "Apagada";
+            estadoLuna.Text = luna == null ? Tr.E("Ajustar", "Adjust") : luna.Value ? Tr.E("Prendida", "On") : Tr.E("Apagada", "Off");
             Pintar(circuloLuna, Dibujos.Luna, luna == true);
         }
 
@@ -412,9 +412,9 @@ namespace Shoreglass
             if (t.Artista.Length > 32) artista.ToolTip = Ui.Corto(t.Artista, 200);
             s.Children.Add(titulo); s.Children.Add(artista);
             var b = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(-7, 1, 0, 0) };
-            b.Children.Add(Mando(Atras, t.Anterior, "Anterior", Musica.Anterior));
-            b.Children.Add(Mando(t.Sonando ? Barras : Triangulo, t.Pausa, t.Sonando ? "Pausar" : "Seguir", Musica.Pausa));
-            b.Children.Add(Mando(Adelante, t.Siguiente, "Siguiente", Musica.Siguiente));
+            b.Children.Add(Mando(Atras, t.Anterior, Tr.E("Anterior", "Previous"), Musica.Anterior));
+            b.Children.Add(Mando(t.Sonando ? Barras : Triangulo, t.Pausa, t.Sonando ? Tr.E("Pausar", "Pause") : Tr.E("Seguir", "Resume"), Musica.Pausa));
+            b.Children.Add(Mando(Adelante, t.Siguiente, Tr.E("Siguiente", "Next"), Musica.Siguiente));
             s.Children.Add(b);
             d.Children.Add(s);
             musica.Child = d;
@@ -444,7 +444,7 @@ namespace Shoreglass
             volumen.IsEnabled = v >= 0; volumen.Opacity = v < 0 ? 0.4 : 1;
             numero.Text = v < 0 ? "–" : v.ToString();
             parlante.Child = Ui.Dibujo(Dibujos.Parlante(v), 21);
-            parlante.ToolTip = v == 0 ? "Volver a escuchar" : "Silenciar";
+            parlante.ToolTip = v == 0 ? Tr.E("Volver a escuchar", "Unmute") : Tr.E("Silenciar", "Mute");
         }
 
         void LeerBrillo()
@@ -453,8 +453,8 @@ namespace Shoreglass
             filaBrillo.Visibility = v < 0 ? Visibility.Collapsed : Visibility.Visible;
             if (v < 0 || brillo.IsMouseCaptured) return;
             brillo.Desde = Brillo.Minimo(pantalla); brillo.Hasta = Brillo.Tope(pantalla); brillo.Marca = Brillo.PorDefecto(pantalla);
-            brillo.ToolTip = brillo.Marca < 0 ? null : "La rayita es el valor por defecto: " + brillo.Marca;
-            cualBrillo.Text = Brillo.DeWindows(pantalla) ? "Brillo de Windows" : "Brillo del monitor";
+            brillo.ToolTip = brillo.Marca < 0 ? null : Tr.E("La rayita es el valor por defecto: ", "The mark is the default: ") + brillo.Marca;
+            cualBrillo.Text = Brillo.DeWindows(pantalla) ? Tr.E("Brillo de Windows", "Windows brightness") : Tr.E("Brillo del monitor", "Monitor brightness");
             brillo.Valor = v;
             numeroBrillo.Text = v.ToString();
         }
@@ -472,7 +472,7 @@ namespace Shoreglass
                 foreach (var x in l) x.Elegida = x.Id == id;            // se marca ya, y enseguida se confirma con lo que diga Windows
                 LeerSalidas();
             });
-            if (l.Count == 0) salidas.Children.Add(Nota_("No hay parlantes ni auriculares conectados."));
+            if (l.Count == 0) salidas.Children.Add(Nota_(Tr.E("No hay parlantes ni auriculares conectados.", "No speakers or headphones connected.")));
         }
 
         static void Aparatos(Panel donde, List<Salida> l, Action<string> elegir)
@@ -500,12 +500,12 @@ namespace Shoreglass
             if (!HayMic) return;
             bool m = Sonido.MicMudo;
             var e = Sonido.Microfonos.FirstOrDefault(x => x.Elegida);
-            nombreMic.Text = m ? "Micrófono silenciado" : e == null ? "Elegí un micrófono" : Ui.UnaLinea(e.Nombre ?? "");
+            nombreMic.Text = m ? Tr.E("Micrófono silenciado", "Microphone muted") : e == null ? Tr.E("Elegí un micrófono", "Choose a microphone") : Ui.UnaLinea(e.Nombre ?? "");
             nombreMic.Foreground = Ui.Blanco((byte)(m ? 170 : 255));
             if (micDibujado == m) return;
             micDibujado = m;
             mic.Child = Ui.Dibujo(m ? MicMudo : Microfono, 21);
-            mic.ToolTip = m ? "Volver a usar el micrófono" : "Silenciar el micrófono";
+            mic.ToolTip = m ? Tr.E("Volver a usar el micrófono", "Unmute the microphone") : Tr.E("Silenciar el micrófono", "Mute the microphone");
         }
 
         void LeerBotones()
@@ -513,12 +513,12 @@ namespace Shoreglass
             var r = Redes.Lista;
             var c = r == null ? null : r.FirstOrDefault(x => x.Tipo != 3) ?? r.FirstOrDefault();
             var w = Wifi.Cercanas.FirstOrDefault(x => x.Conectada);
-            estadoRed.Text = r == null ? "" : c == null ? "Sin conexión" : c.Tipo == 2 ? "Por cable" : c.Tipo == 3 ? "VPN" : w != null ? Ui.UnaLinea(w.Nombre) : "Wi-Fi";
+            estadoRed.Text = r == null ? "" : c == null ? Tr.E("Sin conexión", "No connection") : c.Tipo == 2 ? Tr.E("Por cable", "Wired") : c.Tipo == 3 ? "VPN" : w != null ? Ui.UnaLinea(w.Nombre) : "Wi-Fi";
             Pintar(circuloRed, c == null && r != null ? Dibujos.SinRed : c != null && c.Tipo == 2 ? Dibujos.Cable : Dibujos.Wifi, c != null);
 
             var a = Antena.Bluetooth;
             int n = Bluetooth.Conectados;
-            estadoAzul.Text = !a.Sabe ? "" : !a.Hay ? "No hay" : !a.Prendida ? "Apagado" : n == 0 ? "Prendido" : n == 1 ? "1 conectado" : n + " conectados";
+            estadoAzul.Text = !a.Sabe ? "" : !a.Hay ? Tr.E("No hay", "None") : !a.Prendida ? Tr.E("Apagado", "Off") : n == 0 ? Tr.E("Prendido", "On") : n == 1 ? Tr.E("1 conectado", "1 connected") : n + Tr.E(" conectados", " connected");
             Pintar(circuloAzul, Dibujos.Azul, a.Prendida);
 
         }
@@ -560,7 +560,7 @@ namespace Shoreglass
             var d = new DockPanel { Margin = new Thickness(18, 14, 18, 16) };
             var cab = new DockPanel { Height = 38, Margin = new Thickness(0, 0, 0, 8) };
             var volver = Ui.Boton(Ui.Dibujo(Dibujos.Izquierda, 18), Volver);
-            volver.Width = volver.Height = 34; volver.ToolTip = "Volver";
+            volver.Width = volver.Height = 34; volver.ToolTip = Tr.E("Volver", "Back");
             DockPanel.SetDock(volver, Dock.Left);
             cab.Children.Add(volver);
             if (derecha != null) { DockPanel.SetDock(derecha, Dock.Right); cab.Children.Add(derecha); }
@@ -678,12 +678,12 @@ namespace Shoreglass
                     va.Fila.BeginAnimation(HeightProperty, Ui.Suave(AltoFila, 0, 150));
                 }
                 bool nada = l.Count == 0;
-                if (nada && vacio == null) s.Children.Add(vacio = Nota_("Ningún programa está usando el sonido. Aparecen acá apenas suenan."));
+                if (nada && vacio == null) s.Children.Add(vacio = Nota_(Tr.E("Ningún programa está usando el sonido. Aparecen acá apenas suenan.", "No program is using sound. They show up here as soon as they play.")));
                 if (!nada && vacio != null) { s.Children.Remove(vacio); vacio = null; }
             };
             Sonido.RefrescarApps();
             mirarApps.Start();
-            return Pagina("Volumen de cada app", null, s, "Mezclador de Windows", "ms-settings:apps-volume");
+            return Pagina(Tr.E("Volumen de cada app", "Volume per app"), null, s, Tr.E("Mezclador de Windows", "Windows mixer"), "ms-settings:apps-volume");
         }
 
         const double AltoFila = 58;
@@ -755,7 +755,7 @@ namespace Shoreglass
             if (forma == f.Dibujado) return;
             f.Dibujado = forma;
             f.Boca.Child = Ui.Dibujo(Dibujos.Parlante(v), 20);
-            f.Boca.ToolTip = v == 0 ? "Volver a escuchar" : "Silenciar";
+            f.Boca.ToolTip = v == 0 ? Tr.E("Volver a escuchar", "Unmute") : Tr.E("Silenciar", "Mute");
         }
 
         internal FrameworkElement PaginaMicrofono()
@@ -780,7 +780,7 @@ namespace Shoreglass
             var filaSeguro = new DockPanel { Height = 50, Margin = new Thickness(8, 2, 6, 10) };
             DockPanel.SetDock(seguro, Dock.Right);
             filaSeguro.Children.Add(seguro);
-            filaSeguro.Children.Add(DosLineas(Ui.Texto("Que no se mueva solo", 13.5, false), Ui.Texto("Si otra app lo baja, vuelve a este nivel", 12, false, 165), 0));
+            filaSeguro.Children.Add(DosLineas(Ui.Texto(Tr.E("Que no se mueva solo", "Keep this level"), 13.5, false), Ui.Texto(Tr.E("Si otra app lo baja, vuelve a este nivel", "If another app changes it, it goes back"), 12, false, 165), 0));
             var arribaMic = new StackPanel();
             arribaMic.Children.Add(filaNivel); arribaMic.Children.Add(filaSeguro);
             var todoMic = new StackPanel();
@@ -800,9 +800,9 @@ namespace Shoreglass
                 antes = k;
                 s.Children.Clear();
                 Aparatos(s, l, delegate(string id) { Sonido.Elegir(id); foreach (var x in l) x.Elegida = x.Id == id; LeerTodo(); });
-                if (l.Count == 0) s.Children.Add(Nota_("No hay ningún micrófono conectado."));
+                if (l.Count == 0) s.Children.Add(Nota_(Tr.E("No hay ningún micrófono conectado.", "No microphone connected.")));
             };
-            return Pagina("Micrófono", llave, todoMic, "Más opciones de sonido", "ms-settings:sound");
+            return Pagina(Tr.E("Micrófono", "Microphone"), llave, todoMic, Tr.E("Más opciones de sonido", "More sound options"), "ms-settings:sound");
         }
 
         internal FrameworkElement PaginaBluetooth()
@@ -831,24 +831,24 @@ namespace Shoreglass
                 antes = k;
                 s.Children.Clear();
                 if (a.Falla != null) s.Children.Add(Nota_(a.Falla));
-                if (!a.Sabe) { s.Children.Add(Nota_("Mirando…")); return; }
-                if (!a.Hay) { s.Children.Add(Nota_("Esta PC no tiene Bluetooth, o está desconectado.")); return; }
+                if (!a.Sabe) { s.Children.Add(Nota_(Tr.E("Mirando…", "Checking…"))); return; }
+                if (!a.Hay) { s.Children.Add(Nota_(Tr.E("Esta PC no tiene Bluetooth, o está desconectado.", "This PC has no Bluetooth, or it is unplugged."))); return; }
                 if (confirmando) { s.Children.Add(Confirmar(l, delegate { confirmando = false; a.Poner(false); dibujar(); }, delegate { confirmando = false; dibujar(); })); return; }
-                if (!a.Prendida) s.Children.Add(Nota_("Bluetooth está apagado. Prendelo para usar tus aparatos."));
-                if (l == null) { s.Children.Add(Nota_("Mirando qué hay…")); return; }
-                if (l.Count == 0) s.Children.Add(Nota_("Todavía no vinculaste ningún aparato."));
+                if (!a.Prendida) s.Children.Add(Nota_(Tr.E("Bluetooth está apagado. Prendelo para usar tus aparatos.", "Bluetooth is off. Turn it on to use your devices.")));
+                if (l == null) { s.Children.Add(Nota_(Tr.E("Mirando qué hay…", "Looking for devices…"))); return; }
+                if (l.Count == 0) s.Children.Add(Nota_(Tr.E("Todavía no vinculaste ningún aparato.", "You have not paired any device yet.")));
                 foreach (var x in l)
                 {
                     bool si = x.Conectado && a.Prendida;
                     var c = Circulo();
                     Pintar(c, x.Clase == 1 ? Teclado : x.Clase == 2 ? Raton : x.Clase == 3 ? Auricular : x.Clase == 4 ? Celular : x.Clase == 5 ? Joystick : Dibujos.Azul, si);
-                    var f = Ficha(c, x.Nombre, si ? "Conectado" : "Sin conectar", si, null);
+                    var f = Ficha(c, x.Nombre, si ? Tr.E("Conectado", "Connected") : Tr.E("Sin conectar", "Not connected"), si, null);
                     if (!si) f.Opacity = 0.75;
                     s.Children.Add(f);
                 }
             };
             alDia = dibujar;
-            return Pagina("Bluetooth", llave, s, "Agregar aparato", "ms-settings:bluetooth");
+            return Pagina("Bluetooth", llave, s, Tr.E("Agregar aparato", "Add device"), "ms-settings:bluetooth");
         }
 
         // Apagar Bluetooth puede dejarte sin teclado: antes se avisa.
@@ -856,16 +856,16 @@ namespace Shoreglass
         {
             var c = l == null ? new List<Aparato>() : l.Where(x => x.Conectado).ToList();
             var s = new StackPanel();
-            s.Children.Add(new TextBlock { Text = "¿Apagar Bluetooth?", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
-            string t = c.Count == 0 ? "Se van a desconectar los aparatos que estés usando." :
-                "Se " + (c.Count == 1 ? "va a desconectar " : "van a desconectar ") + string.Join(", ", c.Take(3).Select(x => Ui.Corto(x.Nombre, 26))) + (c.Count > 3 ? " y " + (c.Count - 3) + " más" : "") + ".";
+            s.Children.Add(new TextBlock { Text = Tr.E("¿Apagar Bluetooth?", "Turn Bluetooth off?"), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+            string t = c.Count == 0 ? Tr.E("Se van a desconectar los aparatos que estés usando.", "The devices you are using will disconnect.") :
+                Tr.E("Se ", "This will disconnect ") + (c.Count == 1 ? Tr.E("va a desconectar ", "") : Tr.E("van a desconectar ", "")) + string.Join(", ", c.Take(3).Select(x => Ui.Corto(x.Nombre, 26))) + (c.Count > 3 ? Tr.E(" y ", " and ") + (c.Count - 3) + Tr.E(" más", " more") : "") + ".";
             bool tec = c.Any(x => x.Clase == 1), rat = c.Any(x => x.Clase == 2);
-            if (tec || rat) t += " Te quedás sin " + (tec && rat ? "teclado y mouse Bluetooth" : tec ? "ese teclado" : "ese mouse") + " hasta volver a prenderlo.";
-            else if (c.Count == 0 || c.Any(x => x.Clase == 0)) t += " Si alguno es tu teclado o tu mouse, no lo vas a poder usar hasta volver a prenderlo.";
+            if (tec || rat) t += Tr.E(" Te quedás sin ", " You will lose ") + (tec && rat ? Tr.E("teclado y mouse Bluetooth", "your Bluetooth keyboard and mouse") : tec ? Tr.E("ese teclado", "that keyboard") : Tr.E("ese mouse", "that mouse")) + Tr.E(" hasta volver a prenderlo.", " until you turn it back on.");
+            else if (c.Count == 0 || c.Any(x => x.Clase == 0)) t += Tr.E(" Si alguno es tu teclado o tu mouse, no lo vas a poder usar hasta volver a prenderlo.", " If one of them is your keyboard or mouse, you will not be able to use it until you turn it back on.");
             s.Children.Add(new TextBlock { Text = t, FontSize = 13, Foreground = Ui.Blanco(205), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 14) });
             var g = new UniformGrid { Rows = 1, Margin = new Thickness(-4, 0, -4, 0) };
-            var b1 = Accion("Dejarlo prendido", no, 60); b1.Margin = new Thickness(4, 0, 4, 0);
-            var b2 = Accion("Apagar", si, 20); b2.Margin = new Thickness(4, 0, 4, 0);
+            var b1 = Accion(Tr.E("Dejarlo prendido", "Keep it on"), no, 60); b1.Margin = new Thickness(4, 0, 4, 0);
+            var b2 = Accion(Tr.E("Apagar", "Turn off"), si, 20); b2.Margin = new Thickness(4, 0, 4, 0);
             g.Children.Add(b1); g.Children.Add(b2);
             s.Children.Add(g);
             return new Border { Child = s, CornerRadius = new CornerRadius(14), Background = Ui.Blanco(22), Padding = new Thickness(16, 14, 16, 16) };
@@ -896,8 +896,8 @@ namespace Shoreglass
                 {
                     antes1 = k;
                     conexiones.Children.Clear();
-                    if (l == null) conexiones.Children.Add(Nota_("Mirando…"));
-                    else if (l.Count == 0) conexiones.Children.Add(Nota_("No hay ninguna red conectada."));
+                    if (l == null) conexiones.Children.Add(Nota_(Tr.E("Mirando…", "Checking…")));
+                    else if (l.Count == 0) conexiones.Children.Add(Nota_(Tr.E("No hay ninguna red conectada.", "No network connected.")));
                     else foreach (var x in l)
                     {
                         var c = Circulo();
@@ -925,14 +925,14 @@ namespace Shoreglass
                 antes2 = k;
                 redes.Children.Clear();
                 if (!hay) return;
-                if (apagada) { redes.Children.Add(Nota_("Wi-Fi está apagado.")); return; }
+                if (apagada) { redes.Children.Add(Nota_(Tr.E("Wi-Fi está apagado.", "Wi-Fi is off."))); return; }
                 if (Wifi.SinPermiso)
                 {
-                    redes.Children.Add(Nota_("Para ver las redes cercanas, Windows pide tener prendida la ubicación."));
-                    redes.Children.Add(Accion("Abrir el permiso de ubicación", delegate { Afuera("ms-settings:privacy-location"); }, 20));
+                    redes.Children.Add(Nota_(Tr.E("Para ver las redes cercanas, Windows pide tener prendida la ubicación.", "To see nearby networks, Windows needs location turned on.")));
+                    redes.Children.Add(Accion(Tr.E("Abrir el permiso de ubicación", "Open the location permission"), delegate { Afuera("ms-settings:privacy-location"); }, 20));
                     return;
                 }
-                if (cerca.Count == 0) { redes.Children.Add(Nota_("Buscando redes…")); return; }
+                if (cerca.Count == 0) { redes.Children.Add(Nota_(Tr.E("Buscando redes…", "Looking for networks…"))); return; }
                 foreach (var x in cerca)
                 {
                     var r = x;
@@ -940,7 +940,7 @@ namespace Shoreglass
                     FrameworkElement candado = null;
                     if (r.Clave) { candado = Ui.Dibujo(Candado, 14, Ui.Blanco(150)); }
                     bool yendo = Wifi.Conectando == r.Nombre;
-                    var f = Ficha(Senal(r.Senal), r.Nombre, yendo ? "Conectando…" : r.Conectada ? "Conectada" : r.Guardada ? "Guardada" : r.Clave ? "Con clave" : "Abierta", yendo || r.Conectada, candado);
+                    var f = Ficha(Senal(r.Senal), r.Nombre, yendo ? Tr.E("Conectando…", "Connecting…") : r.Conectada ? Tr.E("Conectada", "Connected") : r.Guardada ? Tr.E("Guardada", "Saved") : r.Clave ? Tr.E("Con clave", "Secured") : Tr.E("Abierta", "Open"), yendo || r.Conectada, candado);
                     redes.Children.Add(Ui.Boton(f, delegate
                     {
                         if (r.Conectada || Wifi.Conectando != null) return;
@@ -950,7 +950,7 @@ namespace Shoreglass
             };
             conWifi = true;
             Wifi.Abrir();
-            return Pagina("Red", null, s, "Más opciones de red", "ms-settings:network");
+            return Pagina(Tr.E("Red", "Network"), null, s, Tr.E("Más opciones de red", "More network options"), "ms-settings:network");
         }
 
         // Tres ondas: las que faltan quedan apagadas.

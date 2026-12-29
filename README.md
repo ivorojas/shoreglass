@@ -2,7 +2,7 @@
 
 A glass taskbar and an island for Windows 11, in one small program. No Electron, no dependencies: a single `.exe` of about 1 MB.
 
-> The interface is currently in Spanish.
+The interface follows the language of Windows: Spanish if Windows is in Spanish, English otherwise.
 
 ## What it does
 

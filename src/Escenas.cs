@@ -297,7 +297,7 @@ namespace Shoreglass
         {
             if (!a.Exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) return Ui.Corto(a.Nombre, 60);
             var c = Catalogo.Todas == null ? null : Catalogo.Todas.FirstOrDefault(z => z.Id.Equals(a.Id, StringComparison.OrdinalIgnoreCase));
-            return c == null ? "App de Windows" : c.Nombre;
+            return c == null ? Tr.E("App de Windows", "Windows app") : c.Nombre;
         }
 
         // La orden para abrirlo no puede llevar un documento.
@@ -415,10 +415,10 @@ namespace Shoreglass
         // "Trabajar", después "Jugar" y después numeradas.
         internal static string NombreNuevo()
         {
-            foreach (string n in new[] { "Trabajar", "Jugar" }) if (!Lista.Any(e => e.Nombre.Equals(n, StringComparison.OrdinalIgnoreCase))) return n;
+            foreach (string n in new[] { Tr.E("Trabajar", "Work"), Tr.E("Jugar", "Play") }) if (!Lista.Any(e => e.Nombre.Equals(n, StringComparison.OrdinalIgnoreCase))) return n;
             int i = Lista.Count + 1;
-            while (Lista.Any(e => e.Nombre == "Escena " + i)) i++;
-            return "Escena " + i;
+            while (Lista.Any(e => e.Nombre == Tr.E("Escena ", "Scene ") + i)) i++;
+            return Tr.E("Escena ", "Scene ") + i;
         }
 
         // ---------- qué ventana es cuál ----------
@@ -843,23 +843,23 @@ namespace Shoreglass
             l = l.Where(s => s != "").Distinct().ToList();
             if (l.Count == 0) return "";
             if (l.Count == 1) return l[0];
-            if (l.Count <= tope) return string.Join(", ", l.Take(l.Count - 1)) + " y " + l.Last();
-            return string.Join(", ", l.Take(tope)) + " y " + (l.Count - tope) + " más";
+            if (l.Count <= tope) return string.Join(", ", l.Take(l.Count - 1)) + Tr.E(" y ", " and ") + l.Last();
+            return string.Join(", ", l.Take(tope)) + Tr.E(" y ", " and ") + (l.Count - tope) + Tr.E(" más", " more");
         }
 
-        internal static string Programas(Escena e, int tope) { return e.Apps.Count == 0 ? "Sin ventanas abiertas" : Juntar(e.Apps.OrderBy(a => a.Ventanas.Min(v => v.Z)).Select(a => a.A.Nombre).ToList(), tope); }
+        internal static string Programas(Escena e, int tope) { return e.Apps.Count == 0 ? Tr.E("Sin ventanas abiertas", "No open windows") : Juntar(e.Apps.OrderBy(a => a.Ventanas.Min(v => v.Z)).Select(a => a.A.Nombre).ToList(), tope); }
 
         internal static string Contar(Marcha m)
         {
-            if (!m.Acomodada) return m.Abriendo.Count > 0 ? "Abriendo " + Juntar(m.Abriendo, 2) : "Acomodando las ventanas";
+            if (!m.Acomodada) return m.Abriendo.Count > 0 ? Tr.E("Abriendo ", "Opening ") + Juntar(m.Abriendo, 2) : Tr.E("Acomodando las ventanas", "Arranging the windows");
             var l = new List<string>();
-            if (m.Abriendo.Count > 0) l.Add("Abriendo " + Juntar(m.Abriendo, 2));
-            if (m.NoAbrieron.Count > 0) l.Add("No pude abrir " + Juntar(m.NoAbrieron, 2));
-            if (m.Admin.Count > 0) l.Add("Windows no deja mover " + Juntar(m.Admin, 2));
-            if (m.Lejos.Count > 0) l.Add(Juntar(m.Lejos, 2) + (m.Lejos.Count == 1 ? " está" : " están") + " en otro escritorio");
-            if (m.SinSalida) l.Add(m.E.SalidaNombre == "" ? "El sonido quedó igual" : "Sin " + Ui.Corto(m.E.SalidaNombre, 26) + ", el sonido quedó igual");
-            if (m.SinMonitor) l.Add("Falta un monitor, usé los que hay");
-            return l.Count > 0 ? string.Join(". ", l) : "Todo en su lugar";
+            if (m.Abriendo.Count > 0) l.Add(Tr.E("Abriendo ", "Opening ") + Juntar(m.Abriendo, 2));
+            if (m.NoAbrieron.Count > 0) l.Add(Tr.E("No pude abrir ", "Could not open ") + Juntar(m.NoAbrieron, 2));
+            if (m.Admin.Count > 0) l.Add(Tr.E("Windows no deja mover ", "Windows does not allow moving ") + Juntar(m.Admin, 2));
+            if (m.Lejos.Count > 0) l.Add(Juntar(m.Lejos, 2) + (m.Lejos.Count == 1 ? Tr.E(" está", " is") : Tr.E(" están", " are")) + Tr.E(" en otro escritorio", " on another desktop"));
+            if (m.SinSalida) l.Add(m.E.SalidaNombre == "" ? Tr.E("El sonido quedó igual", "Sound was left as it was") : Tr.E("Sin ", "Without ") + Ui.Corto(m.E.SalidaNombre, 26) + Tr.E(", el sonido quedó igual", ", sound was left as it was"));
+            if (m.SinMonitor) l.Add(Tr.E("Falta un monitor, usé los que hay", "A monitor is missing, used the ones available"));
+            return l.Count > 0 ? string.Join(". ", l) : Tr.E("Todo en su lugar", "Everything in place");
         }
     }
 }

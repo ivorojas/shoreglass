@@ -119,14 +119,14 @@ namespace Shoreglass
         static string Largo(IntPtr h)
         {
             var d = De(h);
-            return d.Distribucion == "" ? d.Idioma : d.Idioma + ", teclado " + d.Distribucion;
+            return d.Distribucion == "" ? d.Idioma : d.Idioma + Tr.E(", teclado ", ", keyboard ") + d.Distribucion;
         }
 
         static Datos Averiguar(IntPtr h)
         {
             uint v = (uint)h.ToInt64();
             int lengua = (int)(v & 0xFFFF);
-            var d = new Datos { Tres = "TEC", Idioma = "Teclado" };
+            var d = new Datos { Tres = "TEC", Idioma = Tr.E("Teclado", "Keyboard") };
             try
             {
                 CultureInfo c = Cultura(lengua);

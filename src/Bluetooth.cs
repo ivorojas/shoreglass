@@ -70,7 +70,7 @@ namespace Shoreglass
                 bool ok = false;
                 try { ok = await MandarAWindows(prender); }
                 catch (Exception e) { Registro.Error(e); }
-                if (!ok) Falla = "Windows no dejó " + (prender ? "prenderlo." : "apagarlo.");
+                if (!ok) Falla = Tr.E("Windows no dejó ", "Windows did not allow turning it ") + (prender ? Tr.E("prenderlo.", "on.") : Tr.E("apagarlo.", "off."));
                 await Leer();
                 Avisar();
             });
@@ -263,7 +263,7 @@ namespace Shoreglass
                 }
                 catch (Exception e) { Registro.Error(e); }
             }
-            foreach (var a in l) { a.Nombre = a.Nombre.Trim(); if (a.Nombre == "") a.Nombre = "Aparato sin nombre"; }
+            foreach (var a in l) { a.Nombre = a.Nombre.Trim(); if (a.Nombre == "") a.Nombre = Tr.E("Aparato sin nombre", "Unnamed device"); }
             return l;
         }
     }

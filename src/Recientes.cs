@@ -99,7 +99,7 @@ namespace Shoreglass
             {
                 if (e.NativeErrorCode == 1223) return;      // cancelaste el permiso de administrador
                 Registro.Uso("reciente no abre, error " + e.NativeErrorCode);
-                System.Windows.MessageBox.Show("No se pudo abrir. Puede que ya no exista o que lo hayan movido.", "Shoreglass");
+                System.Windows.MessageBox.Show(Tr.E("No se pudo abrir. Puede que ya no exista o que lo hayan movido.", "Could not open it. It may no longer exist or it may have been moved."), "Shoreglass");
             }
         }
 
@@ -219,18 +219,18 @@ namespace Shoreglass
                 propia = Bytes(Path.Combine(Carpeta, "CustomDestinations", h + ".customDestinations-ms"));
                 if (auto != null || propia != null) break;
             }
-            var anclados = new GrupoReciente { Titulo = "Anclado" };
-            var recientes = new GrupoReciente { Titulo = "Reciente" };
+            var anclados = new GrupoReciente { Titulo = Tr.E("Anclado", "Pinned") };
+            var recientes = new GrupoReciente { Titulo = Tr.E("Reciente", "Recent") };
             bool carpetas = a.Id.Equals("Microsoft.Windows.Explorer", StringComparison.OrdinalIgnoreCase) || a.Exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase);
             if (auto != null)
                 try { Automatica(a, auto, carpetas, anclados, recientes); }
                 catch (Exception e) { Registro.Uso("recientes: lista que no se entiende, " + e.GetType().Name); }
-            if (carpetas) recientes.Titulo = "Frecuente";
+            if (carpetas) recientes.Titulo = Tr.E("Frecuente", "Frequent");
 
             var l = new List<GrupoReciente>();
             if (anclados.Cosas.Count > 0) l.Add(anclados);
             bool propias = false;
-            var tareas = new GrupoReciente { Titulo = "Tareas" };
+            var tareas = new GrupoReciente { Titulo = Tr.E("Tareas", "Tasks") };
             if (propia != null)
                 try { Propia(propia, l, recientes, tareas, ref propias); }
                 catch (Exception e) { Registro.Uso("recientes: tareas que no se entienden, " + e.GetType().Name); }
@@ -424,7 +424,7 @@ namespace Shoreglass
                     if (tipo == 1)               // "acá van los recientes de Windows"
                     {
                         if (!l.Contains(recientes)) l.Add(recientes);
-                        if (BitConverter.ToInt32(b, i) == 1) recientes.Titulo = "Frecuente";
+                        if (BitConverter.ToInt32(b, i) == 1) recientes.Titulo = Tr.E("Frecuente", "Frequent");
                         i += 8;                  // y la marca del final
                         propias = true;
                         continue;

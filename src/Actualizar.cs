@@ -16,7 +16,7 @@ namespace Shoreglass
     {
         const string Cuenta = "ivorojas", Repo = "ivorojas/shoreglass";
 
-        public static volatile string Estado = "Todavía no se buscó";
+        public static volatile string Estado = Tr.E("Todavía no se buscó", "Not checked yet");
         public static event Action Cambio;                  // llega desde otro hilo
         static volatile string lista;                       // el archivo ya bajado y comprobado, esperando el momento
         static string cual;
@@ -52,23 +52,23 @@ namespace Shoreglass
             try
             {
                 if (lista != null) return;
-                Decir("Buscando...");
+                Decir(Tr.E("Buscando...", "Checking..."));
                 var l = new List<Oferta>();
                 bool alguno = false;
                 foreach (var f in new Func<Oferta>[] { DeGitHub, DeLaNube })
                     try { var o = f(); if (o != null) { alguno = true; l.Add(o); } } catch (Exception e) { Registro.Error(e); }
                 foreach (var o in l.Where(o => Mayor(o.Version, Instalador.Numero) && !Instalador.Mala(o.Version)).OrderByDescending(o => new Version(o.Version)))
                 {
-                    Decir("Bajando la versión " + o.Version);
+                    Decir(Tr.E("Bajando la versión ", "Downloading version ") + o.Version);
                     try { if (Directory.Exists(Bajadas)) Directory.Delete(Bajadas, true); } catch { }
                     Directory.CreateDirectory(Bajadas);
                     if (!o.Bajar(Bajadas) || !Sana(Bajadas, o.Version)) { Registro.Uso("la version " + o.Version + " de " + o.De + " no bajó bien"); continue; }
                     cual = o.Version; lista = Path.Combine(Bajadas, Esta.Exe + ".exe");
                     Registro.Uso("version " + o.Version + " lista, de " + o.De);
-                    Decir("Versión " + o.Version + " lista: se pone sola cuando no uses " + "la barra");
+                    Decir(Tr.E("Versión ", "Version ") + o.Version + Tr.E(" lista: se pone sola cuando no uses ", " ready: it installs itself when you are not using ") + Tr.E("la barra", "the bar"));
                     return;
                 }
-                Decir(alguno ? "Al día. Se fija sola cada media hora" : "No pude buscar. Pruebo de nuevo en media hora");
+                Decir(alguno ? Tr.E("Al día. Se fija sola cada media hora", "Up to date. It checks every half hour") : Tr.E("No pude buscar. Pruebo de nuevo en media hora", "Could not check. Trying again in half an hour"));
             }
             finally { buscando = 0; }
         }

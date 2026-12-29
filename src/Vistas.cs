@@ -83,7 +83,7 @@ namespace Shoreglass
         {
             // Todo se mide en unidades del diseño; escala las lleva a píxeles.
             App = a; mon = p.Total; escala = p.Factor; k = escala / Barra.Escala; centro = cx / escala; piso = abajo / escala;
-            Title = "Ventanas de " + a.Nombre;
+            Title = "Shoreglass " + a.Nombre;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;
@@ -229,7 +229,7 @@ namespace Shoreglass
                 chapa.Visibility = m == 0 ? Visibility.Collapsed : Visibility.Visible;
                 numero.Text = m.ToString();
                 chapa.Background = ve ? new SolidColorBrush(Color.FromRgb(38, 128, 235)) : Ui.Blanco(64);
-                chapa.ToolTip = "Está en el monitor " + m + (ve ? "" : ", tapada por otra ventana");
+                chapa.ToolTip = Tr.E("Está en el monitor ", "On monitor ") + m + (ve ? "" : Tr.E(", tapada por otra ventana", ", behind another window"));
                 marca.Width = usa ? 22 : ve ? 12 : 5;
                 marca.Background = ve ? new SolidColorBrush(Color.FromRgb(64, 156, 255)) : Ui.Blanco(235);
             };

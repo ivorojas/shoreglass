@@ -276,7 +276,7 @@ namespace Shoreglass
         {
             string n;
             if (nombres.TryGetValue(a.Clave, out n)) return n;
-            if (a.Exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) n = "Explorador de archivos";
+            if (a.Exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) n = Tr.E("Explorador de archivos", "File Explorer");
             else if (a.Exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) 
             {
                 var c = Catalogo.Todas == null ? null : Catalogo.Todas.FirstOrDefault(z => z.Id.Equals(a.Id, StringComparison.OrdinalIgnoreCase));
@@ -596,7 +596,7 @@ namespace Shoreglass
             {
                 if (e.NativeErrorCode == 1223) return;       // cancelaste el permiso de administrador
                 Registro.Error(e);
-                MessageBox.Show("No se pudo abrir " + a.Nombre + ". Puede que ya no esté instalado.\n\nPara sacarlo: clic derecho sobre el ícono y Desfijar de la barra.", "Shoreglass");
+                MessageBox.Show(Tr.E("No se pudo abrir ", "Could not open ") + a.Nombre + Tr.E(". Puede que ya no esté instalado.\n\nPara sacarlo: clic derecho sobre el ícono y Desfijar de la barra.", ". It may no longer be installed.\n\nTo remove it: right-click the icon and choose Unpin from the bar."), "Shoreglass");
             }
             catch (Exception e) { Registro.Error(e); }
         }
@@ -703,7 +703,7 @@ namespace Shoreglass
             if (l.Count == 0)
             {
                 string ex = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-                l.Add(new Programa { Id = "Microsoft.Windows.Explorer", Exe = ex, Abrir = ex, Nombre = "Explorador de archivos", Fijado = true });
+                l.Add(new Programa { Id = "Microsoft.Windows.Explorer", Exe = ex, Abrir = ex, Nombre = Tr.E("Explorador de archivos", "File Explorer"), Fijado = true });
             }
             return l;
         }

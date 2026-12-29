@@ -294,7 +294,7 @@ namespace Shoreglass
                 for (int i = 0; i < n; i++)
                 {
                     if (c.Item(i, out d) != 0) continue;
-                    var s = new Salida { Id = Id(d), Nombre = (flujo == 0 ? "Salida " : "Micrófono ") + (i + 1) };
+                    var s = new Salida { Id = Id(d), Nombre = (flujo == 0 ? Tr.E("Salida ", "Output ") : Tr.E("Micrófono ", "Microphone ")) + (i + 1) };
                     s.Elegida = s.Id == elegida;
                     IPropiedadesAudio p;
                     var k = new ClaveProp { g = new Guid("a45c254e-df1c-4efd-8020-67d146a850e0"), n = 14 };

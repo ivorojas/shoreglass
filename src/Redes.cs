@@ -22,7 +22,7 @@ namespace Shoreglass
         {
             get
             {
-                string t = Tipo == 1 ? "Wi-Fi" : Tipo == 2 ? "Por cable" : "VPN";
+                string t = Tipo == 1 ? "Wi-Fi" : Tipo == 2 ? Tr.E("Por cable", "Wired") : "VPN";
                 if (Tipo != 3 && Velocidad >= 1000000000) t += "  ·  " + (Velocidad / 1e9).ToString("0.#") + " Gbps";
                 else if (Tipo != 3 && Velocidad >= 1000000) t += "  ·  " + (Velocidad / 1e6).ToString("0") + " Mbps";
                 return t;
@@ -203,7 +203,7 @@ namespace Shoreglass
         {
             string r = Conectando;
             Conectando = null;
-            if (!bien && r != null) Falla = "No se pudo conectar a " + r + ".";
+            if (!bien && r != null) Falla = Tr.E("No se pudo conectar a ", "Could not connect to ") + r + ".";
             Avisar();
             Listar();
             Redes.Refrescar();

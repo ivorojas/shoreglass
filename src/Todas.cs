@@ -481,7 +481,7 @@ namespace Shoreglass
 
         FrameworkElement Caja()
         {
-            var pista = Ui.Texto("Buscar una ventana", 15, false, 140);
+            var pista = Ui.Texto(Tr.E("Buscar una ventana", "Search for a window"), 15, false, 140);
             pista.IsHitTestVisible = false; pista.Margin = new Thickness(3, 0, 0, 0);
             Buscar.TextChanged += delegate { pista.Visibility = Buscar.Text == "" ? Visibility.Visible : Visibility.Collapsed; };
             var g = new Grid { Margin = new Thickness(0, 0, 18, 0) };
@@ -922,8 +922,8 @@ namespace Shoreglass
 
         void Avisar()
         {
-            string nada = Vistas.Any() || yendose ? null : Cartas.Count > 0 && principal ? "Ninguna ventana coincide" : Cartas.Count > 0 ? null : principal && Todas.Hojas.All(h => h.Cartas.Count == 0) ? "No hay ventanas abiertas" : "No hay ventanas en esta pantalla";
-            if (nada == "No hay ventanas en esta pantalla" && Todas.Hojas[0].Buscar.Text != "") nada = principal && !Todas.Hojas.Any(h => h.Vistas.Any()) ? "Ninguna ventana coincide" : null;
+            string nada = Vistas.Any() || yendose ? null : Cartas.Count > 0 && principal ? Tr.E("Ninguna ventana coincide", "No window matches") : Cartas.Count > 0 ? null : principal && Todas.Hojas.All(h => h.Cartas.Count == 0) ? Tr.E("No hay ventanas abiertas", "No open windows") : Tr.E("No hay ventanas en esta pantalla", "No windows on this screen");
+            if (nada == Tr.E("No hay ventanas en esta pantalla", "No windows on this screen") && Todas.Hojas[0].Buscar.Text != "") nada = principal && !Todas.Hojas.Any(h => h.Vistas.Any()) ? Tr.E("Ninguna ventana coincide", "No window matches") : null;
             if (nada == avisado) return;
             avisado = nada;
             aviso.Transform = new ScaleTransform(1 / e, 1 / e);

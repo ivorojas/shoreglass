@@ -40,14 +40,14 @@ namespace Shoreglass
         const double An = 400, Margen = 16, Cabeza = 28, Buscador = 42, Arriba = 16 + Cabeza + 12 + Buscador + 10, Tope = 560, Minimo = 250;
         const double Rotulo = 28, Junta = 6, Uno = 58, Dos = 77, ConFoto = 106, AnFoto = 150, AlFoto = 86, AnTexto = An - Margen * 2 - 14 - 34 - 12 - 14;
 
-        static readonly CultureInfo es = CultureInfo.GetCultureInfo("es-AR");
+        static readonly CultureInfo es = Tr.Fechas;
         static readonly Geometry cruz = Geometry.Parse("M4.5,4.5 L13.5,13.5 M13.5,4.5 L4.5,13.5"), chinche = Geometry.Parse("M10.8,1.8 L16.2,7.2 13.9,8 11,10.9 10.6,14 4,7.4 7.1,7 10,4.1 Z M7.3,10.7 L2.3,15.7"),
             letras = Geometry.Parse("M3,4 H15 M3,9 H15 M3,14 H10"), cadena = Geometry.Parse("M7.6,10.4 A3.1,3.1 0 0 0 12,10.6 L15,7.6 A3.1,3.1 0 0 0 10.6,3.2 L9.3,4.5 M10.4,7.6 A3.1,3.1 0 0 0 6,7.4 L3,10.4 A3.1,3.1 0 0 0 7.4,14.8 L8.7,13.5"),
             hoja = Geometry.Parse("M4,2 H10.5 L14.5,6 V16 H4 Z M10.5,2 V6 H14.5"), porta = Geometry.Parse("M6,3.5 H3.8 V16 H14.2 V3.5 H12 M6,2 H12 V5.2 H6 Z");
         static readonly Brush celeste = new SolidColorBrush(Color.FromRgb(122, 186, 255));
 
         readonly TextBox buscar;
-        readonly TextBlock pista, titulo = Ui.Texto("Portapapeles", 14.5, true), nada = Ui.Texto("", 13.5, false, 170);
+        readonly TextBlock pista, titulo = Ui.Texto(Tr.E("Portapapeles", "Clipboard"), 14.5, true), nada = Ui.Texto("", 13.5, false, 170);
         readonly FrameworkElement vacio;
         readonly Border todo;
         readonly Canvas lista = new Canvas { Width = An - Margen * 2, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -97,19 +97,19 @@ namespace Shoreglass
             Title = "Shoreglass portapapeles";
             desdeArriba = m.Abajo ? -1 : 1;
 
-            var bt = Ui.Texto("Borrar todo", 12.5, false, 220);
+            var bt = Ui.Texto(Tr.E("Borrar todo", "Clear all"), 12.5, false, 220);
             bt.Margin = new Thickness(11, 0, 11, 1);
             todo = Ui.Boton(bt, delegate { Historial.BorrarTodo(); }, null, 22);
-            todo.Height = Cabeza; todo.ToolTip = "Los fijados quedan";
-            AutomationProperties.SetName(todo, "Borrar todo");
+            todo.Height = Cabeza; todo.ToolTip = Tr.E("Los fijados quedan", "Pinned items stay");
+            AutomationProperties.SetName(todo, Tr.E("Borrar todo", "Clear all"));
             DockPanel.SetDock(todo, Dock.Right);
             titulo.Margin = new Thickness(4, 0, 0, 0);
             var cab = new DockPanel { Height = Cabeza, Margin = new Thickness(Margen, 16, Margen, 12) };
             cab.Children.Add(todo); cab.Children.Add(titulo);
 
             buscar = new TextBox { Style = (Style)Ui.r["Buscador"], Background = Brushes.Transparent, FontSize = 14, MaxLength = 200 };
-            AutomationProperties.SetName(buscar, "Buscar en lo copiado");
-            pista = Ui.Texto("Buscar en lo copiado", 14, false, 130);
+            AutomationProperties.SetName(buscar, Tr.E("Buscar en lo copiado", "Search what you copied"));
+            pista = Ui.Texto(Tr.E("Buscar en lo copiado", "Search what you copied"), 14, false, 130);
             pista.IsHitTestVisible = false; pista.Margin = new Thickness(3, 0, 0, 0);
             var g = new Grid { Margin = new Thickness(0, 0, 10, 0) };
             g.Children.Add(pista); g.Children.Add(buscar);
@@ -212,7 +212,7 @@ namespace Shoreglass
                 {
                     puesto = !c.Fijado;
                     if (r.Count > 0) y += 4;
-                    r.Add(new Renglon { Clave = c.Fijado ? "Fijados" : "Recientes", Y = y, Al = Rotulo });
+                    r.Add(new Renglon { Clave = c.Fijado ? Tr.E("Fijados", "Pinned") : Tr.E("Recientes", "Recent"), Y = y, Al = Rotulo });
                     y += Rotulo;
                 }
                 var n = new Renglon { Clave = c, Y = y, Al = AltoDe(c) };
@@ -261,7 +261,7 @@ namespace Shoreglass
                 var va = cosas.Count == 0 ? null : elegido == null ? cosas[0] : antes.Skip(era).FirstOrDefault(cosas.Contains) ?? cosas[Math.Min(Math.Max(0, era), cosas.Count - 1)];
                 Elegir(va, false);
             }
-            nada.Text = hay.Count == 0 ? "Lo que copies va a aparecer acá" : "No encontré nada con “" + Ui.Corto(buscar.Text.Trim(), 24) + "”";
+            nada.Text = hay.Count == 0 ? Tr.E("Lo que copies va a aparecer acá", "What you copy will show up here") : Tr.E("No encontré nada con “", "Nothing found for “") + Ui.Corto(buscar.Text.Trim(), 24) + "”";
             bool ver = cosas.Count == 0;
             if (vacio.Opacity != (ver ? 1 : 0)) vacio.BeginAnimation(OpacityProperty, Ui.Suave(vacio.Opacity, ver ? 1 : 0, armado ? 140 : 1));
             bool borrable = hay.Any(c => !c.Fijado);
@@ -306,7 +306,7 @@ namespace Shoreglass
             FrameworkElement izq;
             if (c.Que == Copiado.Clase.Imagen)
             {
-                arriba = "Imagen"; abajo = c.W + " × " + c.H + "\n" + abajo;
+                arriba = Tr.E("Imagen", "Image"); abajo = c.W + " × " + c.H + "\n" + abajo;
                 BitmapSource m = null;
                 try { m = Lector.Decodificar(c.Mini); } catch (Exception e) { Historial.Falla("ver una miniatura", e); }
                 double k = m == null ? 1 : Math.Min(1, Math.Min(AnFoto / m.PixelWidth, AlFoto / m.PixelHeight));
@@ -318,10 +318,10 @@ namespace Shoreglass
             }
             else
             {
-                arriba = c.Que == Copiado.Clase.Archivos ? (c.Rutas.Length == 1 ? Nombre(c.Rutas[0]) : c.Rutas.Length + " archivos: " + string.Join(", ", c.Rutas.Take(6).Select(Nombre))) : Vistazo(c);
+                arriba = c.Que == Copiado.Clase.Archivos ? (c.Rutas.Length == 1 ? Nombre(c.Rutas[0]) : c.Rutas.Length + Tr.E(" archivos: ", " files: ") + string.Join(", ", c.Rutas.Take(6).Select(Nombre))) : Vistazo(c);
                 if (c.Que == Copiado.Clase.Link) arriba = arriba.Substring(arriba.IndexOf("//", StringComparison.Ordinal) + 2).TrimEnd('/');
                 if (c.Que == Copiado.Clase.Link) abajo = "Link · " + abajo;
-                if (c.Que == Copiado.Clase.Archivos) abajo = (c.Rutas.Length == 1 ? "Archivo · " : "Archivos · ") + abajo;
+                if (c.Que == Copiado.Clase.Archivos) abajo = (c.Rutas.Length == 1 ? Tr.E("Archivo · ", "File · ") : Tr.E("Archivos · ", "Files · ")) + abajo;
                 izq = new Border
                 {
                     Width = 34, Height = 34, CornerRadius = new CornerRadius(10), Background = Ui.Blanco(24), Margin = new Thickness(14, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center,
@@ -338,8 +338,8 @@ namespace Shoreglass
             DockPanel.SetDock(izq, Dock.Left);
             d.Children.Add(izq); d.Children.Add(s);
 
-            var fijar = Boton(chinche, "Fijar (Ctrl+P)", delegate { Fijar(c); });
-            var borrar = Boton(cruz, "Borrar (Supr)", delegate { Historial.Borrar(c); });
+            var fijar = Boton(chinche, Tr.E("Fijar (Ctrl+P)", "Pin (Ctrl+P)"), delegate { Fijar(c); });
+            var borrar = Boton(cruz, Tr.E("Borrar (Supr)", "Delete (Del)"), delegate { Historial.Borrar(c); });
             borrar.Margin = new Thickness(0, 0, 2, 0);
             var bs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 7, 6) };
             borrar.Opacity = 0; fijar.Opacity = 0;
@@ -373,7 +373,7 @@ namespace Shoreglass
             ((SolidColorBrush)r.Fondo.Background).BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(Color.FromArgb((byte)(r.Encima ? 46 : es ? 34 : 20), 255, 255, 255), TimeSpan.FromMilliseconds(armado ? 110 : 0)));
             ((SolidColorBrush)r.Fondo.BorderBrush).BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(Color.FromArgb((byte)(es ? 130 : 0), 255, 255, 255), TimeSpan.FromMilliseconds(armado ? 110 : 0)));
             Aparecer(r.Botones, activo ? 1 : 0); Aparecer(r.Fijar, activo || c.Fijado ? 1 : 0);
-            string dice = c.Fijado ? "Dejar de fijar (Ctrl+P)" : "Fijar (Ctrl+P)";
+            string dice = c.Fijado ? Tr.E("Dejar de fijar (Ctrl+P)", "Unpin (Ctrl+P)") : Tr.E("Fijar (Ctrl+P)", "Pin (Ctrl+P)");
             if ((string)r.Fijar.ToolTip == dice && r.Fijar.Tag != null) return;
             r.Fijar.ToolTip = dice; r.Fijar.Tag = dice;
             r.Fijar.Child = Ui.Dibujo(chinche, 14, c.Fijado ? celeste : Ui.Blanco(220));
@@ -388,11 +388,11 @@ namespace Shoreglass
         internal static string Hace(DateTime t, DateTime ya)
         {
             double m = (ya - t).TotalMinutes;
-            if (m < 1) return "recién";
-            if (m < 60) return "hace " + (int)m + " min";
-            if (t.Date == ya.Date) return "hace " + (int)(m / 60) + " h";
-            if (t.Date == ya.Date.AddDays(-1)) return "ayer " + t.ToString("H:mm", es);
-            return t.ToString("d 'de' MMMM", es);
+            if (m < 1) return Tr.E("recién", "just now");
+            if (m < 60) return Tr.E("hace ", "") + (int)m + Tr.E(" min", " min ago");
+            if (t.Date == ya.Date) return Tr.E("hace ", "") + (int)(m / 60) + Tr.E(" h", " h ago");
+            if (t.Date == ya.Date.AddDays(-1)) return Tr.E("ayer ", "yesterday ") + t.ToString("H:mm", es);
+            return t.ToString(Tr.E("d 'de' MMMM", "MMMM d"), es);
         }
 
         // ---------- qué se puede hacer ----------
@@ -416,8 +416,8 @@ namespace Shoreglass
         void Fijar(Copiado c)
         {
             if (Historial.Fijar(c)) return;
-            titulo.Text = "Ya hay muchos fijados";
-            if (cartel == null) { cartel = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; cartel.Tick += delegate { cartel.Stop(); titulo.Text = "Portapapeles"; titulo.BeginAnimation(OpacityProperty, Ui.Suave(0.2, 1, 160)); }; }
+            titulo.Text = Tr.E("Ya hay muchos fijados", "Too many pinned items");
+            if (cartel == null) { cartel = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; cartel.Tick += delegate { cartel.Stop(); titulo.Text = Tr.E("Portapapeles", "Clipboard"); titulo.BeginAnimation(OpacityProperty, Ui.Suave(0.2, 1, 160)); }; }
             titulo.BeginAnimation(OpacityProperty, Ui.Suave(0.2, 1, 160));
             cartel.Stop(); cartel.Start();
         }

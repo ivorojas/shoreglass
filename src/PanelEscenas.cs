@@ -165,14 +165,14 @@ namespace Shoreglass
             var cab = new DockPanel { Height = Cabeza, Margin = new Thickness(Borde, Borde, Borde, Hueco) };
             var ic = new Border { Width = Cabeza, Height = Cabeza, CornerRadius = new CornerRadius(12), Background = Ui.Blanco(26), Margin = new Thickness(0, 0, 12, 0), Child = Ui.Dibujo(Mapa.Dibujo, 21) };
             DockPanel.SetDock(ic, Dock.Left);
-            var bt = Ui.Texto("Guardar cómo está ahora", 12.5, false, 235);
+            var bt = Ui.Texto(Tr.E("Guardar cómo está ahora", "Save how it is now"), 12.5, false, 235);
             bt.Margin = new Thickness(13, 0, 13, 1);
             otra = Ui.Boton(bt, Nueva, null, 26, 10);
             otra.Height = 32;
             DockPanel.SetDock(otra, Dock.Right);
             var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            t.Children.Add(Ui.Texto("Escenas", 17, true));
-            t.Children.Add(Ui.Texto("Un clic y la PC queda como la guardaste", 12.5, false, 185));
+            t.Children.Add(Ui.Texto(Tr.E("Escenas", "Scenes"), 17, true));
+            t.Children.Add(Ui.Texto(Tr.E("Un clic y la PC queda como la guardaste", "One click and the PC is back as you saved it"), 12.5, false, 185));
             cab.Children.Add(ic); cab.Children.Add(otra); cab.Children.Add(t);
             DockPanel.SetDock(cab, Dock.Top);
 
@@ -246,9 +246,9 @@ namespace Shoreglass
             s.Children.Add(m);
             var f = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
             var mas = Ui.Dibujo(Geometry.Parse("M9,3.5 V14.5 M3.5,9 H14.5"), 14); mas.Margin = new Thickness(0, 0, 7, 0);
-            f.Children.Add(mas); f.Children.Add(Ui.Texto("Guardar cómo está ahora", 13.5, true));
+            f.Children.Add(mas); f.Children.Add(Ui.Texto(Tr.E("Guardar cómo está ahora", "Save how it is now"), 13.5, true));
             s.Children.Add(f);
-            var q = Ui.Texto(i == 0 ? "Por ejemplo, para trabajar" : i == 1 ? "Por ejemplo, para jugar" : "Otra más", 12, false, 160);
+            var q = Ui.Texto(i == 0 ? Tr.E("Por ejemplo, para trabajar", "For example, for work") : i == 1 ? Tr.E("Por ejemplo, para jugar", "For example, for gaming") : Tr.E("Otra más", "One more"), 12, false, 160);
             q.HorizontalAlignment = HorizontalAlignment.Center; q.Margin = new Thickness(0, 2, 0, 0);
             s.Children.Add(q);
             g.Children.Add(s);
@@ -303,7 +303,7 @@ namespace Shoreglass
             {
                 var lu = Ui.Dibujo(Dibujos.CampanaMuda, 13, new SolidColorBrush(Color.FromRgb(122, 186, 255))); lu.Margin = new Thickness(son.Children.Count > 0 ? 10 : 0, 0, 0, 0);
                 son.Children.Add(lu);
-                if (son.Children.Count == 1) { var nm = Ui.Texto("No molestar", 11.5, false, 150); nm.Margin = new Thickness(5, 0, 0, 0); son.Children.Add(nm); }
+                if (son.Children.Count == 1) { var nm = Ui.Texto(Tr.E("No molestar", "Do not disturb"), 11.5, false, 150); nm.Margin = new Thickness(5, 0, 0, 0); son.Children.Add(nm); }
             }
             DockPanel.SetDock(son, Dock.Top); s.Children.Add(son);
             todo.Children.Add(s);
@@ -315,7 +315,7 @@ namespace Shoreglass
             var tres = new Border { Background = new SolidColorBrush(Color.FromArgb(170, 22, 27, 38)), CornerRadius = new CornerRadius(8), Child = Ui.Dibujo(Geometry.Parse("M4,9 H4.01 M9,9 H9.01 M14,9 H14.01"), 15) };
             var puntos = Ui.Boton(tres, delegate { Menu(b, e, m); }, null, 0, 8);
             puntos.Width = 28; puntos.Height = 24; puntos.HorizontalAlignment = HorizontalAlignment.Right; puntos.VerticalAlignment = VerticalAlignment.Top; puntos.Margin = new Thickness(0, 7, 7, 0);
-            puntos.Opacity = 0; puntos.ToolTip = "Cambiar nombre, actualizar o borrar";
+            puntos.Opacity = 0; puntos.ToolTip = Tr.E("Cambiar nombre, actualizar o borrar", "Rename, update or delete");
             todo.Children.Add(puntos);
 
             b = Medida(Ui.Boton(todo, delegate { Usar(e); }, delegate { Menu(b, e, m); }, 22, 14));
@@ -335,10 +335,10 @@ namespace Shoreglass
         {
             if (cerrarCampo != null) cerrarCampo(true);
             var n = Ui.NuevoMenu();
-            Ui.Opcion(n, "Cambiar nombre", delegate { Renombrar(e); });
-            Ui.Opcion(n, "Actualizar con lo de ahora", delegate { Actualizar(e); });
+            Ui.Opcion(n, Tr.E("Cambiar nombre", "Rename"), delegate { Renombrar(e); });
+            Ui.Opcion(n, Tr.E("Actualizar con lo de ahora", "Update with how it is now"), delegate { Actualizar(e); });
             Ui.Raya(n);
-            Ui.Opcion(n, "Borrar", delegate { Borrar(e); });
+            Ui.Opcion(n, Tr.E("Borrar", "Delete"), delegate { Borrar(e); });
             n.PlacementTarget = donde;
             n.IsOpen = true;
         }
@@ -389,7 +389,7 @@ namespace Shoreglass
             var todo = (Grid)c.Item1.Child;
             foreach (var v in todo.Children.OfType<FrameworkElement>().Where(z => z.Tag as string == "aviso").ToList()) todo.Children.Remove(v);
             var t = Ui.Texto(texto, 13, true); t.Margin = new Thickness(0, 0, 10, 0);
-            var dt = Ui.Texto("Deshacer", 12.5, true); dt.Margin = new Thickness(11, 0, 11, 1);
+            var dt = Ui.Texto(Tr.E("Deshacer", "Undo"), 12.5, true); dt.Margin = new Thickness(11, 0, 11, 1);
             var s = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var caja = new Border { Tag = "aviso", Child = s, Cursor = Cursors.Arrow, Background = Brushes.Transparent, VerticalAlignment = taparla ? VerticalAlignment.Stretch : VerticalAlignment.Bottom, Height = taparla ? double.NaN : 72 };
             var abajo = ((DockPanel)todo.Children[0]).Children.OfType<FrameworkElement>().Skip(taparla ? 0 : 1).ToList();       // lo que se corre para dejarle el lugar
@@ -433,7 +433,7 @@ namespace Shoreglass
             Pasar(n, e); Escenas.Guardar();
             Registro.Uso("escena actualizada");
             Rehacer(e, antes);
-            Aviso(e, "Actualizada", false, delegate { var hoy = Copia(e); Pasar(antes, e); Escenas.Guardar(); Rehacer(e, hoy); });
+            Aviso(e, Tr.E("Actualizada", "Updated"), false, delegate { var hoy = Copia(e); Pasar(antes, e); Escenas.Guardar(); Rehacer(e, hoy); });
         }
 
         // La tarjeta de nuevo, con las ventanas viajando a su lugar nuevo.
@@ -457,7 +457,7 @@ namespace Shoreglass
             if (en < 0) return;
             Escenas.Lista.Remove(e); Escenas.Guardar();
             Registro.Uso("escena borrada");
-            Aviso(e, "Borrada", true, delegate { Escenas.Lista.Insert(Math.Min(en, Escenas.Lista.Count), e); Escenas.Guardar(); Llenar(e); });
+            Aviso(e, Tr.E("Borrada", "Deleted"), true, delegate { Escenas.Lista.Insert(Math.Min(en, Escenas.Lista.Count), e); Escenas.Guardar(); Llenar(e); });
         }
 
         // Flechas para elegir, Enter para usarla, F2 para el nombre y Suprimir para borrarla.
@@ -518,7 +518,7 @@ namespace Shoreglass
             izq.Children.Add(mapa); izq.Children.Add(tilde);
             DockPanel.SetDock(izq, Dock.Left); d.Children.Add(izq);
 
-            var bt = Ui.Texto("Deshacer", 13, true); bt.Margin = new Thickness(13, 0, 13, 1);
+            var bt = Ui.Texto(Tr.E("Deshacer", "Undo"), 13, true); bt.Margin = new Thickness(13, 0, 13, 1);
             deshacer = Ui.Boton(bt, Volver, null, 34, 10);
             deshacer.Height = 34; deshacer.VerticalAlignment = VerticalAlignment.Center; deshacer.Margin = new Thickness(12, 0, 0, 0);
             DockPanel.SetDock(deshacer, Dock.Right); d.Children.Add(deshacer);
@@ -568,8 +568,8 @@ namespace Shoreglass
             deshecho = true;
             bool abrio = m.Antes.Nuevas.Count > 0 || m.Abriendo.Count > 0;
             Escenas.Deshacer(jefe, m);
-            titulo.Text = "Como estaba antes";
-            detalle.Text = abrio ? "Lo que se abrió quedó minimizado" : "Cada cosa volvió a su lugar";
+            titulo.Text = Tr.E("Como estaba antes", "Back as it was");
+            detalle.Text = abrio ? Tr.E("Lo que se abrió quedó minimizado", "What was opened is now minimized") : Tr.E("Cada cosa volvió a su lugar", "Everything went back to its place");
             foreach (var t in new[] { titulo, detalle }) t.BeginAnimation(OpacityProperty, Ui.Suave(0, 1, 200));
             tilde.BeginAnimation(OpacityProperty, Ui.Suave(tilde.Opacity, 0, 120));
             mapa.Regresar();

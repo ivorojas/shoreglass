@@ -30,18 +30,18 @@ namespace Shoreglass
             var a = j.Ajustes;
             lista.Children.Add(Arriba());
             // Las dos partes del programa. Cada una anda sin la otra.
-            Sumar(new LlaveDeAjuste("Barra de tareas", "Si la apagás, vuelve la de Windows", 0, delegate { return a.Barra; }, delegate(bool si) { j.PonerBarra(si); DeLaBarra(si); }), Hueco);
-            Sumar(new LlaveDeAjuste("Isla", "Arriba al medio: música, avisos y timers", 2, delegate { return a.Isla; }, delegate(bool si) { j.PonerIsla(si); }), Junta);
-            Sumar(new LlaveDeAjuste("Ocultar sola", "Apagalo para dejar la barra siempre a la vista", 0, delegate { return a.Ocultar; }, delegate(bool si) { a.Ocultar = si; a.Guardar(); }), Hueco);
-            Sumar(new LlaveDeAjuste("Bolita de vidrio", "Una gota que agranda lo que señalás", 1, delegate { return a.Bolita; }, delegate(bool si)
+            Sumar(new LlaveDeAjuste(Tr.E("Barra de tareas", "Taskbar"), Tr.E("Si la apagás, vuelve la de Windows", "Turn it off to get the Windows one back"), 0, delegate { return a.Barra; }, delegate(bool si) { j.PonerBarra(si); DeLaBarra(si); }), Hueco);
+            Sumar(new LlaveDeAjuste(Tr.E("Isla", "Island"), Tr.E("Arriba al medio: música, avisos y timers", "Top centre: music, notifications and timers"), 2, delegate { return a.Isla; }, delegate(bool si) { j.PonerIsla(si); }), Junta);
+            Sumar(new LlaveDeAjuste(Tr.E("Ocultar sola", "Hide automatically"), Tr.E("Apagalo para dejar la barra siempre a la vista", "Turn it off to keep the bar always in view"), 0, delegate { return a.Ocultar; }, delegate(bool si) { a.Ocultar = si; a.Guardar(); }), Hueco);
+            Sumar(new LlaveDeAjuste(Tr.E("Bolita de vidrio", "Glass drop"), Tr.E("Una gota que agranda lo que señalás", "A drop that magnifies what you point at"), 1, delegate { return a.Bolita; }, delegate(bool si)
             {
                 a.Bolita = si; a.Guardar();
                 foreach (var b in j.Barras) b.Refrescar();
             }), Junta);
-            Sumar(new LlaveDeAjuste("Historial del portapapeles", "Win+V muestra lo último que copiaste", 1, delegate { return a.Porta; }, delegate(bool si) { a.Porta = si; a.Guardar(); Portapapeles.Prender(si); }), Junta);
-            Sumar(new LlaveDeAjuste("Tecla Windows abre este Inicio", "Si lo apagás, abre el de Windows", 1, delegate { return a.TeclaWindows; }, delegate(bool si) { a.TeclaWindows = si; a.Guardar(); PonerTecla(si && a.Barra); }), Junta);
-            Sumar(new LlaveDeAjuste("Capturas con Win + Mayús + S", "Si lo apagás, abre la de Windows", 1, delegate { return a.Capturas; }, delegate(bool si) { a.Capturas = si; a.Guardar(); Capturas.Prender(j, si); }), Junta);
-            Sumar(new LlaveDeAjuste("Iniciar con Windows", "Se abre sola al prender la PC", 1, delegate { return LeerArranque(); }, delegate(bool si) { PonerArranque(si); }), Junta);
+            Sumar(new LlaveDeAjuste(Tr.E("Historial del portapapeles", "Clipboard history"), Tr.E("Win+V muestra lo último que copiaste", "Win+V shows what you copied last"), 1, delegate { return a.Porta; }, delegate(bool si) { a.Porta = si; a.Guardar(); Portapapeles.Prender(si); }), Junta);
+            Sumar(new LlaveDeAjuste(Tr.E("Tecla Windows abre este Inicio", "Windows key opens this Start"), Tr.E("Si lo apagás, abre el de Windows", "Turn it off to open the Windows one"), 1, delegate { return a.TeclaWindows; }, delegate(bool si) { a.TeclaWindows = si; a.Guardar(); PonerTecla(si && a.Barra); }), Junta);
+            Sumar(new LlaveDeAjuste(Tr.E("Capturas con Win + Mayús + S", "Captures with Win + Shift + S"), Tr.E("Si lo apagás, abre la de Windows", "Turn it off to use the Windows one"), 1, delegate { return a.Capturas; }, delegate(bool si) { a.Capturas = si; a.Guardar(); Capturas.Prender(j, si); }), Junta);
+            Sumar(new LlaveDeAjuste(Tr.E("Iniciar con Windows", "Start with Windows"), Tr.E("Se abre sola al prender la PC", "Opens when the PC turns on"), 1, delegate { return LeerArranque(); }, delegate(bool si) { PonerArranque(si); }), Junta);
 
             var act = new Actualizaciones();
             Sumar(act, Junta);
@@ -100,8 +100,8 @@ namespace Shoreglass
         // La misma fecha que anota Principal al abrir: cuándo se armó el programa.
         static string Version()
         {
-            try { return "Versión " + Instalador.Numero + " · " + File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("d 'de' MMMM 'de' yyyy", CultureInfo.GetCultureInfo("es-AR")); }
-            catch (Exception e) { Registro.Error(e); return "Versión sin fecha"; }
+            try { return Tr.E("Versión ", "Version ") + Instalador.Numero + " · " + File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString(Tr.E("d 'de' MMMM 'de' yyyy", "MMMM d, yyyy"), Tr.Fechas); }
+            catch (Exception e) { Registro.Error(e); return Tr.E("Versión sin fecha", "Undated version"); }
         }
     }
 
@@ -113,7 +113,7 @@ namespace Shoreglass
 
         public Actualizaciones()
         {
-            FilaDeAjuste.Vestir(this, "Actualizaciones", " ", Ui.Dibujo(Geometry.Parse("M15,9 A6,6 0 1 1 13,4.5 M13.5,1.5 V5 H10"), 18, Ui.Blanco(200)), 2);
+            FilaDeAjuste.Vestir(this, Tr.E("Actualizaciones", "Updates"), " ", Ui.Dibujo(Geometry.Parse("M15,9 A6,6 0 1 1 13,4.5 M13.5,1.5 V5 H10"), 18, Ui.Blanco(200)), 2);
             var caja = (Border)((Grid)Content).Children[0];
             var t = (StackPanel)((DockPanel)caja.Child).Children[1];
             t.Children.RemoveAt(1); detalle.Margin = new Thickness(0, 1, 0, 0); t.Children.Add(detalle);

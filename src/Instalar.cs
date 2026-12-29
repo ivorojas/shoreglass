@@ -73,7 +73,7 @@ namespace Shoreglass
             {
                 Registro.Error(e);
                 if (!Corriendo() && File.Exists(Casa)) Lanzar(true);
-                if (!callada) MessageBox.Show("No se pudo instalar " + Esta.Visible + ": " + e.Message + "\n\nCerralo desde los íconos ocultos y abrí este archivo de nuevo.", Esta.Visible);
+                if (!callada) MessageBox.Show(Tr.E("No se pudo instalar ", "Could not install ") + Esta.Visible + ": " + e.Message + Tr.E("\n\nCerralo desde los íconos ocultos y abrí este archivo de nuevo.", "\n\nQuit it from the hidden icons and open this file again."), Esta.Visible);
             }
             finally { try { File.Delete(Pasando); } catch { } }
             if (!Corriendo()) QuedoNadie();
