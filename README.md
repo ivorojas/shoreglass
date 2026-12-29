@@ -16,6 +16,7 @@ The interface follows the language of Windows: Spanish if Windows is in Spanish,
 
 **Island**
 - Sits at the top centre of each screen and only appears when there is something to show: music, notifications, timers, a call or the microphone in use.
+- Move the mouse to the top edge and everything active is there at once: what is playing (even from two apps), the app using the microphone, your files and the timer.
 
 **Also**
 - Clipboard history (`Win+V`) and screen capture with markup (`Win+Shift+S`).

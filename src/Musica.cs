@@ -42,12 +42,15 @@ namespace Shoreglass
         public string Titulo = "", Artista = "", App = "";       // App: qué programa lo reproduce
         public BitmapSource Tapa;
         public bool Sonando, Anterior, Siguiente, Pausa;
+        public DateTime Sono = DateTime.MinValue;                 // de las otras: la última vez que se la vio sonando
+        internal Action Tocar;                                    // de las otras: pausa o sigue
     }
 
     // Música y videos de cualquier programa, con los avisos de Windows (sin preguntar en bucle).
     public static class Musica
     {
         public static volatile Tema Actual;             // null: no hay nada
+        public static volatile List<Tema> Otras = new List<Tema>();       // lo demás que suena al mismo tiempo
         public static event Action Cambio;              // llega desde otro hilo
 
         // Se puede reemplazar para probar sin tocar la música: -1 anterior, 0 pausa o sigue, 1 siguiente.
@@ -65,9 +68,9 @@ namespace Shoreglass
             Task.Run(async delegate { try { await Arrancar(); } catch (Exception e) { Registro.Error(e); } });
         }
 
-        internal static void Fijar(Tema t)
+        internal static void Fijar(Tema t, List<Tema> otras = null)
         {
-            Actual = t;
+            Actual = t; Otras = otras ?? new List<Tema>();
             var c = Cambio;
             if (c != null) c();
         }
@@ -132,7 +135,9 @@ namespace Shoreglass
                     var t = await Armar();
                     if (t == null && Actual != null) { await Task.Delay(700); t = await Armar(); }      // entre tema y tema algunos desaparecen un instante
                     var a = Actual;
-                    if (t == null ? a != null : a == null || a.Titulo != t.Titulo || a.Artista != t.Artista || a.Tapa != t.Tapa || a.Sonando != t.Sonando || a.Anterior != t.Anterior || a.Siguiente != t.Siguiente || a.Pausa != t.Pausa) Fijar(t);
+                    if (t == null ? a != null : a == null || a.Titulo != t.Titulo || a.Artista != t.Artista || a.Tapa != t.Tapa || a.Sonando != t.Sonando || a.Anterior != t.Anterior || a.Siguiente != t.Siguiente || a.Pausa != t.Pausa) Fijar(t, t == null ? null : Otras.Where(z => z.App != t.App).ToList());
+                    var otras = t == null ? new List<Tema>() : await ArmarOtras();            // aparte: si una de las otras no contesta, la principal no espera
+                    if (Firma(otras) != Firma(Otras)) Fijar(t, otras);
                 }
                 while (visto != Volatile.Read(ref pedidos));
             }
@@ -189,6 +194,31 @@ namespace Shoreglass
                 Anterior = c.IsPreviousEnabled, Siguiente = c.IsNextEnabled, Pausa = c.IsPlayPauseToggleEnabled || c.IsPauseEnabled || c.IsPlayEnabled
             };
         }
+
+        // Lo que suena además de la principal: dos videos, música y una llamada con sonido... Va el nombre y el botón, sin la tapa.
+        static readonly Dictionary<string, DateTime> sonaron = new Dictionary<string, DateTime>();
+
+        static async Task<List<Tema>> ArmarOtras()
+        {
+            var l = new List<Tema>();
+            var principal = elegida; string esa = deQuien;
+            foreach (var s in jefe.GetSessions().ToList())
+            {
+                string quien = s.SourceAppUserModelId ?? "";
+                bool suena = Como(s) == Estado.Playing;
+                if (suena) sonaron[quien] = DateTime.Now;
+                DateTime ultima;
+                if (principal != null && quien == esa || !sonaron.TryGetValue(quien, out ultima) || (DateTime.Now - ultima).TotalSeconds > 30 || l.Count == 3) continue;
+                var p = await Con(s.TryGetMediaPropertiesAsync());
+                if (p == null) continue;
+                var c = s.GetPlaybackInfo().Controls;
+                var de = s;
+                l.Add(new Tema { App = quien, Titulo = (p.Title ?? "").Trim() == "" ? Tr.E("Sin título", "Untitled") : p.Title.Trim(), Artista = (p.Artist ?? "").Trim(), Sonando = suena, Sono = ultima, Pausa = c.IsPlayPauseToggleEnabled || c.IsPauseEnabled || c.IsPlayEnabled, Tocar = delegate { try { var nada = de.TryTogglePlayPauseAsync(); } catch (Exception e) { Registro.Error(e); } } });
+            }
+            return l;
+        }
+
+        static string Firma(List<Tema> l) { return string.Join("|", l.Select(z => z.App + z.Titulo + z.Artista + z.Sonando)); }
 
         static byte[] bytes;
         static BitmapSource tapa;

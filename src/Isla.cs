@@ -39,7 +39,7 @@ namespace Shoreglass
     {
         public enum Modo { Nada, Rayita, Chica, Aviso, Grande }
 
-        const double Ancho = 460, Alto = 440, Aire = 40, Techo = 8, AnRaya = 86;
+        const double Ancho = 460, Alto = 600, Aire = 40, Techo = 8, AnRaya = 86;
         readonly NucleoIsla jefe;
         public readonly Pantalla Pant;
         readonly double k, e = Nativo.Escala;
@@ -71,6 +71,7 @@ namespace Shoreglass
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetCursorInfo(ref Flecha f);
         internal static Func<bool> Cursor_ = delegate { var f = new Flecha { Mide = System.Runtime.InteropServices.Marshal.SizeOf(typeof(Flecha)) }; return !GetCursorInfo(ref f) || (f.Como & 1) != 0; };
         bool Llamable { get { return HayMusica || HayMic || Cuenta.Hay || archivos.Count > 0; } }
+        DateTime desdeEncima = DateTime.MinValue;
         bool llamada;                                  // la abriste vos con algo en pantalla completa
         internal static int EsperaJuego = 600, EsperaBorde = 85, EsperaTema = 2500, EsperaMic = 12;
 
@@ -217,15 +218,19 @@ namespace Shoreglass
                 Task.Delay(900).ContinueWith(delegate { Timbre.Sonar(); });
                 foreach (var i in jefe.Islas) if (i.Recibe) i.Terminar();
             }
-            if (DateTime.Now.Second % 4 == 0 && jefe.Isla == this)
-                Task.Run(delegate
-                {
-                    string q = QuienEscucha();
-                    if (Sonido.SinAviso.Any(z => q.IndexOf(z, StringComparison.OrdinalIgnoreCase) >= 0)) q = "";          // los que elegiste no ver: un dictado, por ejemplo, lo prende todo el tiempo
-                    Hilo(delegate { if (q == mic) return; mic = q; micDesde = DateTime.Now; Contar(); });
-                });
+            if (DateTime.Now.Second % 4 == 0 && jefe.Isla == this) MirarMic();
             if (alTic != null) alTic();
             Decidir();
+        }
+
+        // Quiénes usan el micrófono, menos los que elegiste no ver (un dictado, por ejemplo, lo prende todo el tiempo). Se saca solo a ese: los demás quedan.
+        void MirarMic()
+        {
+            Task.Run(delegate
+            {
+                string q = string.Join(Tr.E(" y ", " and "), QuienEscucha().Split('\n').Where(x => x != "" && !Sonido.SinAviso.Any(z => x.IndexOf(z, StringComparison.OrdinalIgnoreCase) >= 0)));
+                Hilo(delegate { if (q == mic) return; mic = q; micDesde = DateTime.Now; Contar(); });
+            });
         }
 
         Action alTic;                                // lo que hay que ir cambiando en lo que se está viendo
@@ -340,7 +345,7 @@ namespace Shoreglass
                     entro = ya;             // un toque al pasar no la abre: hay que quedarse un instante
                     Fotografiar(true);      // así el vidrio ya está listo cuando aparece
                     int espera = tapada && !Cursor_() ? EsperaJuego : EsperaBorde;
-                    Task.Delay(espera).ContinueWith(delegate { Ya(delegate { if (Es > Modo.Rayita || Es == Modo.Nada && !tapada || entro == DateTime.MinValue) return; var p = Nativo.LeerMouse(); if (p.Y <= py + 3 * k && p.Y >= py && Math.Abs(p.X - cx) <= AnRaya / 2 * k && !Nativo.Apretada(1) && !Nativo.Apretada(2)) { encima = true; llamada = tapada; Ir(Modo.Chica); } }); });
+                    Task.Delay(espera).ContinueWith(delegate { Ya(delegate { if (Es > Modo.Rayita || Es == Modo.Nada && !tapada || entro == DateTime.MinValue) return; var p = Nativo.LeerMouse(); if (p.Y <= py + 3 * k && p.Y >= py && Math.Abs(p.X - cx) <= AnRaya / 2 * k && !Nativo.Apretada(1) && !Nativo.Apretada(2)) { encima = true; llamada = tapada; MirarMic(); Ir(Modo.Grande); } }); });
                 }
                 return;
             }
@@ -352,9 +357,11 @@ namespace Shoreglass
             if (clic != null && Es == Modo.Grande && !(clic.Value.X >= r.Izq && clic.Value.X < r.Der && clic.Value.Y < r.Aba)) { encima = false; hasta = DateTime.MinValue; Decidir(); return; }
             if (dentro != encima)
             {
-                encima = dentro;
+                encima = dentro; desdeEncima = ya;
                 if (!dentro) hasta = DateTime.MinValue;           // sacaste el mouse: se va en el acto, como la barra
             }
+            // Salió sola a avisar algo y fuiste hacia ella: se abre entera, sin clic.
+            if (dentro && Es == Modo.Chica && (ya - desdeEncima).TotalMilliseconds > 110) { MirarMic(); Ir(Modo.Grande); }
             if (!dentro) Decidir();
             if ((ya - foto).TotalMilliseconds > 200) Fotografiar(false);
         }
@@ -548,7 +555,8 @@ namespace Shoreglass
                 return s;
             }
             if (!soltando && Suena) { sumar(PiezaMusica(), 146); h += 146; }
-            if (!soltando && HayMic) { sumar(PiezaMic(), 56); h += 57; }
+            if (!soltando) foreach (var o in Musica.Otras.Where(z => z.Sonando || (DateTime.Now - z.Sono).TotalSeconds < 30).Take(3)) { sumar(PiezaOtra(o), 56); h += 57; }
+            if (!soltando && mic != "") { sumar(PiezaMic(), 56); h += 57; }
             if (archivos.Count > 0) { sumar(PiezaArchivos(), 136); h += 137; }
             if (!soltando && HayMusica && !Suena) { sumar(PiezaMusica(), 146); h += 146; }
             if (!soltando) { sumar(PiezaTimer(), 54); h += 55; }
@@ -615,10 +623,31 @@ namespace Shoreglass
             return s;
         }
 
+        // Todos los íconos ocupan lo mismo, así los textos de cada fila empiezan en la misma línea.
+        static FrameworkElement Icono_(FrameworkElement x) { x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; return new Grid { Width = 30, Children = { x } }; }
+
+        // Otra cosa que suena al mismo tiempo: qué es, y pausarla o seguirla.
+        FrameworkElement PiezaOtra(Tema t)
+        {
+            var d = new DockPanel { Margin = new Thickness(20, 0, 16, 0) };
+            d.Children.Add(Al(Icono_(Ondas(16, t.Sonando)), 0, 0, 0, 0, Dock.Left));
+            var v = (Viewbox)Ui.Dibujo(t.Sonando ? DPausa : DSeguir, 16);
+            ((System.Windows.Shapes.Path)((Canvas)v.Child).Children[0]).Fill = Brushes.White;
+            var b = Ui.Boton(v, delegate { if (t.Tocar != null) t.Tocar(); }, null, 40, 17);
+            b.Width = b.Height = 34; b.VerticalAlignment = VerticalAlignment.Center; b.ToolTip = t.Sonando ? Tr.E("Pausar", "Pause") : Tr.E("Seguir", "Resume");
+            if (!t.Pausa) { b.Opacity = 0.3; b.IsHitTestVisible = false; }
+            d.Children.Add(Al(b, 0, 0, 0, 0, Dock.Right));
+            var s = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            s.Children.Add(Ui.Texto(Ui.Corto(t.Titulo, 60), 14, true));
+            if (t.Artista != "") s.Children.Add(Ui.Texto(Ui.Corto(t.Artista, 60), 12.5, false, 185));
+            d.Children.Add(Al(s, 12, 0, 10, 0));
+            return d;
+        }
+
         FrameworkElement PiezaMic()
         {
             var d = new DockPanel { Margin = new Thickness(20, 0, 16, 0) };
-            d.Children.Add(Al(new Ellipse { Width = 10, Height = 10, Fill = Verde, VerticalAlignment = VerticalAlignment.Center }, 2, 0, 0, 0, Dock.Left));
+            d.Children.Add(Al(Icono_(new Ellipse { Width = 10, Height = 10, Fill = Verde }), 0, 0, 0, 0, Dock.Left));
             bool mudo = Sonido.MicMudo;
             Border b = null;
             b = Ui.Boton(Ui.Dibujo(DMic, 18, mudo ? new SolidColorBrush(Color.FromRgb(240, 90, 90)) : Brushes.White), delegate { Sonido.SilenciarMic(!Sonido.MicMudo); Task.Delay(250).ContinueWith(delegate { Hilo(Rehacer); }); }, null, 40, 17);
@@ -629,7 +658,7 @@ namespace Shoreglass
             Action poner = delegate { q.Text = (mudo ? Tr.E("Micrófono silenciado, ", "Microphone muted, ") : Tr.E("Usando el micrófono, ", "Using the microphone, ")) + Reloj((DateTime.Now - micDesde).TotalSeconds); };
             poner(); alTic += poner;
             s.Children.Add(Ui.Texto(Ui.Corto(mic, 40), 14, true)); s.Children.Add(q);
-            d.Children.Add(Al(s, 14, 0, 8, 0));
+            d.Children.Add(Al(s, 12, 0, 8, 0));
             return d;
         }
 
@@ -645,7 +674,7 @@ namespace Shoreglass
         FrameworkElement PiezaTimer()
         {
             var d = new DockPanel { Margin = new Thickness(20, 0, 16, 0) };
-            d.Children.Add(Al(Ui.Dibujo(DReloj, 20, Naranja), 0, 0, 0, 0, Dock.Left));
+            d.Children.Add(Al(Icono_(Ui.Dibujo(DReloj, 20, Naranja)), 0, 0, 0, 0, Dock.Left));
             var bot = new StackPanel { Orientation = Orientation.Horizontal };
             Action cambio = delegate { Rehacer(); };
             if (Cuenta.Hay)

@@ -75,7 +75,7 @@ namespace Shoreglass
             lock (metas) { if (devolviendo) return; devolviendo = true; }
             try
             {
-                string quien = QuienEscucha();
+                string quien = QuienEscucha().Replace("\n", ", ");
                 Registro.Uso("el micrófono pasó solo de " + (antes < 0 ? meta : antes) + " a " + n + (quien == "" ? "" : ", lo estaba usando: " + quien) + (MicFijo ? "" : " (sin devolver)"));
                 if (!MicFijo) return;
                 // Si vuelven a bajarlo enseguida no me pongo a pelear: espero cada vez más.
@@ -108,7 +108,7 @@ namespace Shoreglass
         {
             var l = new List<string>();
             EnSesiones(delegate(string k, AppSonido a, IVolumenSesion s, bool suena) { if (suena && !l.Contains(a.Nombre)) l.Add(a.Nombre); }, 1);
-            return string.Join(" y ", l);
+            return string.Join("\n", l);
         }
     }
 }
