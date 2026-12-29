@@ -1,0 +1,51 @@
+# Shoreglass
+
+A glass taskbar and an island for Windows 11, in one small program. No Electron, no dependencies: a single `.exe` of about 1 MB.
+
+> The interface is currently in Spanish.
+
+## What it does
+
+**Taskbar**
+- A floating glass bar on every monitor. It can hide itself or stay in view and reserve its space.
+- Its own Start panel with search, pinned apps and the full app list.
+- Clock panel with notifications, calendar and weather (now, hour by hour, next days).
+- Sound panel: volume, volume per app, output and microphone, brightness, network and Bluetooth.
+- Hidden tray icons that you can drag onto the bar to keep them in view.
+- Window previews, drag to reorder, `Win+1`…`Win+0`, `Win+Tab` with every window at once.
+
+**Island**
+- Sits at the top centre of each screen and only appears when there is something to show: music, notifications, timers, a call or the microphone in use.
+
+**Also**
+- Clipboard history (`Win+V`) and screen capture with markup (`Win+Shift+S`).
+- Scenes: save a set of open windows and bring it back.
+
+The taskbar, the island, the clipboard history and the captures can each be turned on or off in Settings. With the taskbar off, the Windows one comes back.
+
+## Install
+
+1. Download `Shoreglass.exe` from the [latest release](https://github.com/ivorojas/shoreglass/releases/latest).
+2. Open it. It installs for your user only, without administrator rights, and starts.
+
+It updates itself when you are not using it. If a new version fails to start, it goes back to the previous one.
+
+To remove it: Settings > Apps > Installed apps > Shoreglass. The Windows taskbar returns right away.
+
+**Requirements:** Windows 11, 64-bit.
+
+## Settings
+
+Double-click the Shoreglass icon among the hidden icons, or right-click an empty spot of the bar.
+
+## Privacy
+
+No accounts, no telemetry. It only goes online to check for updates on GitHub and to get the weather from [Open-Meteo](https://open-meteo.com/), which receives the city and nothing else. The clipboard history stays on your PC, encrypted for your Windows user.
+
+## Build
+
+```
+build.cmd
+```
+
+It uses the C# compiler that ships with Windows, so there is nothing to install. The source comments are in Spanish.
