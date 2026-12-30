@@ -56,7 +56,7 @@ namespace Shoreglass
 
     // Los programas ponen su ícono junto al reloj mandándole un mensaje a la ventana "Shell_TrayWnd".
     // Acá hay una con ese nombre que anota lo que llega y se lo reenvía a la barra verdadera, así Windows sigue igual.
-    public static class Bandeja
+    public static partial class Bandeja
     {
         delegate IntPtr Proc(IntPtr h, uint m, IntPtr w, IntPtr l);
 
@@ -110,16 +110,18 @@ namespace Shoreglass
                     CreateWindowExW(0, "TrayNotifyWnd", "", 0x40000000, 0, 0, 0, 0, ventana, IntPtr.Zero, yo, IntPtr.Zero);
                     Nativo.SetPropW(ventana, "TaskbandHWND", CreateWindowExW(0, "ShoreglassTasks", "", 0, 0, 0, 0, 0, (IntPtr)(-3), IntPtr.Zero, yo, IntPtr.Zero));
                     Adelante();
-                    // Le pide a cada programa que vuelva a mandar su ícono.
-                    SendNotifyMessageW((IntPtr)0xFFFF, RegisterWindowMessageW("TaskbarCreated"), IntPtr.Zero, IntPtr.Zero);
-                    var reloj = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-                    reloj.Tick += delegate { if (Atenta) Primera(); Adelante(); Limpiar(); Progreso.Limpiar(); };
-                    reloj.Start();
                     creada = RegisterWindowMessageW("TaskbarCreated");
                     repetir = new DispatcherTimer(); repetir.Interval = TimeSpan.FromMilliseconds(120);
                     repetir.Tick += delegate { repetir.Stop(); Ui.Probar(QueRepitan); };
+                    PrepararBusqueda();
+                    // Primero los ganchos y después el pedido: mientras contestan hay que defender el lugar.
                     gancho1 = SetWinEventHook(0x8002, 0x8002, IntPtr.Zero, algoPaso, 0, 0, 0);
                     gancho2 = SetWinEventHook(0x8004, 0x8004, IntPtr.Zero, algoPaso, 0, 0, 0);
+                    // Le pide a cada programa que vuelva a mandar su ícono.
+                    SendNotifyMessageW((IntPtr)0xFFFF, creada, IntPtr.Zero, IntPtr.Zero);
+                    var reloj = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                    reloj.Tick += delegate { if (Atenta) Primera(); Adelante(); Limpiar(); Progreso.Limpiar(); };
+                    reloj.Start();
                 }
                 catch (Exception e) { Registro.Error(e); }
                 Dispatcher.Run();
@@ -174,6 +176,7 @@ namespace Shoreglass
             Adelante();
             Adelantadas++;
             repetir.Stop(); repetir.Start();
+            buscar.Stop(); buscar.Start();
         }
 
         // Pudo haberse perdido un cambio de cualquiera. Se le pide que lo mande otra vez al que se movió recién y a todos los que vienen cambiando su ícono
@@ -342,6 +345,9 @@ namespace Shoreglass
             return i < 0 ? s : s.Substring(0, i);
         }
 
+        // Volumen, red y batería: ya están en la barra. El de quitar los USB (7820ae78) es de la misma familia y sí va.
+        static readonly HashSet<Guid> YaEstan = new HashSet<Guid> { new Guid("7820ae73-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae74-23e3-4229-82c1-e41cb67d5b9c"), new Guid("7820ae75-23e3-4229-82c1-e41cb67d5b9c") };
+
         // Formato de NOTIFYICONDATA de 32 bits, igual para todos los programas. Antes van la firma y la orden.
         static bool Anotar(IntPtr p, int cb)
         {
@@ -356,7 +362,7 @@ namespace Shoreglass
                 Marshal.Copy(IntPtr.Add(p, 944), b, 0, 16);
                 g = new Guid(b);
             }
-            if (g.ToString().StartsWith("7820ae7")) return false;          // red, volumen y batería: ya están en la barra
+            if (YaEstan.Contains(g)) return false;
 
             lock (lista)
             {

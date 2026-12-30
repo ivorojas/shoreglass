@@ -43,7 +43,7 @@ Double-click the Shoreglass icon among the hidden icons, or right-click an empty
 
 ## If something fails
 
-Settings > Logs > Open creates `Shoreglass log.txt` and shows it in its folder: version, Windows build, screens, errors and recent activity. It stays on your PC until you decide to send it. Attach it to an [issue](https://github.com/ivorojas/shoreglass/issues). It lists the programs you opened from the bar, not window titles or what you typed.
+Settings > Logs > Open creates `Shoreglass log.txt` and shows it in its folder: version, Windows build, screens, errors and recent activity. It stays on your PC until you decide to send it. Attach it to an [issue](https://github.com/ivorojas/shoreglass/issues). It lists the programs you opened from the bar and the ones with a tray icon, not window titles or what you typed.
 
 If the bar itself stops working, the Windows taskbar comes back.
 
