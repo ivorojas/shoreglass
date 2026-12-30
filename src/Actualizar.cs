@@ -11,10 +11,9 @@ namespace Shoreglass
 {
     // Busca una versión nueva, la baja y la pone sola cuando no estás usando la barra.
     // Mira en GitHub y, si se instaló desde una carpeta que trae su version.txt (compartida o en la nube), también ahí. Con que ande una alcanza.
-    // Mientras el repositorio sea privado usa la cuenta que ya tenga esa PC en el programa "gh". Acá no se guarda ni se pide ninguna contraseña.
     public static class Actualizador
     {
-        const string Cuenta = "ivorojas", Repo = "ivorojas/shoreglass";
+        const string Repo = "ivorojas/shoreglass";
 
         public static volatile string Estado = Tr.E("Todavía no se buscó", "Not checked yet");
         public static event Action Cambio;                  // llega desde otro hilo
@@ -30,7 +29,6 @@ namespace Shoreglass
         internal static void Recordar(string carpeta) { if (File.Exists(Path.Combine(carpeta, Esta.Nota))) File.WriteAllText(Anotada, carpeta); }
 
         // Se pueden reemplazar para probar.
-        internal static Func<string, string, string, string> Gh = CorrerGh;
         internal static Func<string> CarpetaNube = delegate { return Nube; };
         internal static Action<string> Instalar = delegate(string f) { Process.Start(new ProcessStartInfo(f, "--instalar --callada") { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) }).Dispose(); };
 
@@ -75,6 +73,15 @@ namespace Shoreglass
 
         static void Decir(string s) { Estado = s; var c = Cambio; if (c != null) c(); }
 
+        public static bool Lista { get { return lista != null; } }
+
+        // El botón de los ajustes: busca y, si hay una nueva, la pone ya mismo.
+        public static void AhoraMismo(Action<Action> enLaInterfaz)
+        {
+            Registro.Uso("buscó actualizaciones a mano");
+            Task.Run(delegate { Ui.Probar(Buscar); if (Lista) enLaInterfaz(delegate { SiSePuede(true); }); });
+        }
+
         // La llama la barra cada tanto. libre: no hay nada abierto, ni un juego en pantalla completa.
         public static void SiSePuede(bool libre)
         {
@@ -106,7 +113,7 @@ namespace Shoreglass
             return new Oferta { Version = v.Trim(), De = "su carpeta", Bajar = delegate(string a) { foreach (string f in new[] { Esta.Nota, Esta.Exe + ".exe" }) File.WriteAllBytes(Path.Combine(a, f), File.ReadAllBytes(Path.Combine(d, f))); return true; } };
         }
 
-        // Sin cuenta ni nada, para cualquiera. Null si no se puede bajar (sin internet, o el repositorio es privado).
+        // Sin cuenta ni nada, para cualquiera. Null si no se puede bajar (sin internet, por ejemplo).
         internal static Func<string, byte[]> Bajar = delegate(string archivo)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -124,39 +131,7 @@ namespace Shoreglass
                 string n_ = (System.Text.Encoding.UTF8.GetString(nota_).Split('\n')[0]).Trim().TrimStart('\uFEFF');
                 return new Oferta { Version = n_, De = "GitHub", Bajar = delegate(string a) { var e = Bajar(Esta.Exe + ".exe"); if (e == null) return false; File.WriteAllBytes(Path.Combine(a, Esta.Nota), nota_); File.WriteAllBytes(Path.Combine(a, Esta.Exe + ".exe"), e); return true; } };
             }
-            string permiso = Gh("auth token --hostname github.com --user " + Cuenta, null, null);
-            if (string.IsNullOrWhiteSpace(permiso)) return null;                // esa PC no tiene la cuenta
-            permiso = permiso.Trim();
-            string v = Gh("release view -R " + Repo + " --json tagName -q .tagName", permiso, null);
-            if (string.IsNullOrWhiteSpace(v)) return null;
-            v = v.Trim();
-            // La publicación trae los tres programas; la versión de este la dice su propia nota.
-            string d = Path.Combine(Path.GetTempPath(), Esta.Exe + Instalador.Prueba + ".nota"), nota = Path.Combine(d, Esta.Nota);
-            Directory.CreateDirectory(d);
-            try { File.Delete(nota); } catch { }
-            string pedir = "release download " + v + " -R " + Repo + " --clobber -p ";
-            if (Gh(pedir + Esta.Nota + " -D \"" + d + "\"", permiso, null) == null || !File.Exists(nota)) return null;
-            string n = (File.ReadAllLines(nota).FirstOrDefault() ?? "").Trim();
-            return new Oferta { Version = n, De = "GitHub", Bajar = delegate(string a) { return Gh(pedir + Esta.Nota + " -p " + Esta.Exe + ".exe -D \"" + a + "\"", permiso, null) != null; } };
-        }
-
-        // El programa oficial de GitHub. Null si no está o si algo falló. El permiso solo se lo doy a él y no se guarda en ningún lado.
-        static string CorrerGh(string que, string permiso, string carpeta)
-        {
-            string gh = new[] { Environment.ExpandEnvironmentVariables(@"%ProgramFiles%\GitHub CLI\gh.exe"), Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Programs\GitHub CLI\gh.exe") }
-                .Concat((Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(d => d.Trim() != "").Select(d => { try { return Path.Combine(d.Trim().Trim('"'), "gh.exe"); } catch { return ""; } })).FirstOrDefault(File.Exists);
-            if (gh == null) return null;
-            var i = new ProcessStartInfo(gh, que) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = carpeta ?? Path.GetTempPath() };
-            i.EnvironmentVariables["GH_PROMPT_DISABLED"] = "1";
-            if (permiso != null) i.EnvironmentVariables["GH_TOKEN"] = permiso;
-            using (var p = Process.Start(i))
-            {
-                p.ErrorDataReceived += delegate { };
-                p.BeginErrorReadLine();
-                var lee = p.StandardOutput.ReadToEndAsync();
-                if (!p.WaitForExit(120000)) { try { p.Kill(); } catch { } return null; }
-                return p.ExitCode == 0 ? lee.Result : null;
-            }
+            return null;
         }
     }
 }

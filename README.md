@@ -29,7 +29,9 @@ The taskbar, the island, the clipboard history and the captures can each be turn
 1. Download `Shoreglass.exe` from the [latest release](https://github.com/ivorojas/shoreglass/releases/latest).
 2. Open it. It installs for your user only, without administrator rights, and starts.
 
-It updates itself when you are not using it. If a new version fails to start, it goes back to the previous one.
+Windows may say it does not know the program, because it is not signed: choose "More info", then "Run anyway".
+
+It checks for updates over the internet every half hour and installs them when you are not using it. To do it right away: Settings > Updates > Check now. If a new version fails to start, it goes back to the previous one.
 
 To remove it: Settings > Apps > Installed apps > Shoreglass. The Windows taskbar returns right away.
 
@@ -38,6 +40,12 @@ To remove it: Settings > Apps > Installed apps > Shoreglass. The Windows taskbar
 ## Settings
 
 Double-click the Shoreglass icon among the hidden icons, or right-click an empty spot of the bar.
+
+## If something fails
+
+Settings > Logs > Open creates `Shoreglass log.txt` and shows it in its folder: version, Windows build, screens, errors and recent activity. It stays on your PC until you decide to send it. Attach it to an [issue](https://github.com/ivorojas/shoreglass/issues). It lists the programs you opened from the bar, not window titles or what you typed.
+
+If the bar itself stops working, the Windows taskbar comes back.
 
 ## Privacy
 

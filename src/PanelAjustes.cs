@@ -15,7 +15,7 @@ namespace Shoreglass
     // ---------- ajustes de Shoreglass ----------
     public class PanelAjustes : Panel_
     {
-        const double Borde = 20, Cabeza = 40, Fila = 58, Junta = 3, Hueco = 16, Alto = Borde + Cabeza + Hueco + 2 * Fila + Junta + Hueco + 7 * Fila + 6 * Junta + Borde;
+        const double Borde = 20, Cabeza = 40, Fila = 58, Junta = 3, Hueco = 16, Alto = Borde + Cabeza + Hueco + 2 * Fila + Junta + Hueco + 8 * Fila + 7 * Junta + Borde;
 
         // Lo que toca Windows. Se pueden reemplazar para probar sin tocar la PC.
         internal static Func<bool> LeerArranque = delegate { return Ajustes.ArrancaSola; };
@@ -45,6 +45,7 @@ namespace Shoreglass
 
             var act = new Actualizaciones();
             Sumar(act, Junta);
+            Sumar(new Registros(), Junta);
             Closed += delegate { act.Soltar(); };
 
             Poner(lista);
@@ -109,27 +110,47 @@ namespace Shoreglass
     public class Actualizaciones : Button
     {
         readonly TextBlock detalle = Ui.Texto("", 12.5, false, 185);
+        readonly TextBlock boton = Ui.Texto("", 12.5, true);
         readonly Action aviso;
 
         public Actualizaciones()
         {
-            FilaDeAjuste.Vestir(this, Tr.E("Actualizaciones", "Updates"), " ", Ui.Dibujo(Geometry.Parse("M15,9 A6,6 0 1 1 13,4.5 M13.5,1.5 V5 H10"), 18, Ui.Blanco(200)), 2);
+            FilaDeAjuste.Vestir(this, Tr.E("Actualizaciones", "Updates"), " ", FilaDeAjuste.Chapa(boton), 1);
             var caja = (Border)((Grid)Content).Children[0];
             var t = (StackPanel)((DockPanel)caja.Child).Children[1];
             t.Children.RemoveAt(1); detalle.Margin = new Thickness(0, 1, 0, 0); t.Children.Add(detalle);
             aviso = delegate { Dispatcher.BeginInvoke((Action)Leer); };
             Actualizador.Cambio += aviso;
             Leer();
-            Click += delegate { System.Threading.Tasks.Task.Run((Action)Actualizador.Buscar); };
+            Click += delegate { Actualizador.AhoraMismo(delegate(Action a) { Dispatcher.BeginInvoke(a); }); };
         }
 
-        void Leer() { detalle.Text = Actualizador.Estado; }
+        void Leer() { detalle.Text = Actualizador.Estado; boton.Text = Actualizador.Lista ? Tr.E("Instalar", "Install") : Tr.E("Buscar", "Check now"); }
         public void Soltar() { Actualizador.Cambio -= aviso; }
+    }
+
+    // Junta en un solo archivo lo que hace falta para saber qué falló, y te lo muestra en su carpeta.
+    public class Registros : Button
+    {
+        internal static Action<string> Mostrar = delegate(string f) { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + f + "\"").Dispose(); };
+
+        public Registros()
+        {
+            FilaDeAjuste.Vestir(this, Tr.E("Registros", "Logs"), Tr.E("Un archivo para mandar si algo falla", "One file to send if something fails"), FilaDeAjuste.Chapa(Ui.Texto(Tr.E("Abrir", "Open"), 12.5, true)), 2);
+            Click += delegate { System.Threading.Tasks.Task.Run(delegate { Ui.Probar(delegate { Mostrar(Registro.Informe()); }); }); };
+        }
     }
 
     // La caja de un renglón: título, explicación y algo a la derecha. Se ilumina al señalarla.
     static class FilaDeAjuste
     {
+        // El botón que va a la derecha del renglón.
+        public static FrameworkElement Chapa(TextBlock t)
+        {
+            t.HorizontalAlignment = HorizontalAlignment.Center;
+            return new Border { Child = t, Height = 30, MinWidth = 72, Padding = new Thickness(13, 0, 13, 1), CornerRadius = new CornerRadius(15), Background = Ui.Blanco(48), VerticalAlignment = VerticalAlignment.Center };
+        }
+
         // lugar: 0 la primera de un grupo, 1 del medio, 2 la última, 3 sola.
         public static void Vestir(ButtonBase b, string titulo, string detalle, FrameworkElement derecha, int lugar)
         {

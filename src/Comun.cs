@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Threading;
@@ -78,6 +79,27 @@ namespace Shoreglass
                 }
             }
             catch { }
+        }
+
+        // Todo en un archivo: versión, Windows, pantallas, errores y las últimas horas de uso. Sin el nombre de tu usuario.
+        public static string Informe()
+        {
+            Volcar();
+            var s = new System.Text.StringBuilder();
+            s.AppendLine(Esta.Visible + " " + Instalador.Numero + ", " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion")) if (k != null) s.AppendLine("Windows " + k.GetValue("DisplayVersion") + " build " + k.GetValue("CurrentBuild") + "." + k.GetValue("UBR") + ", " + System.Globalization.CultureInfo.CurrentUICulture.Name);
+            s.AppendLine("Screens " + string.Join(", ", Nativo.LeerPantallas().Select(p => p.Total.Ancho + "x" + p.Total.Alto + " x" + p.Factor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
+            foreach (var x in new[] { new { F = "errores.txt", T = "ERRORS", N = 400 }, new { F = "uso.txt", T = "LOG", N = 3000 } })
+            {
+                string f = Path.Combine(Carpeta, x.F);
+                s.AppendLine().AppendLine("== " + x.T);
+                if (!File.Exists(f)) { s.AppendLine("(none)"); continue; }
+                var l = File.ReadAllLines(f);
+                foreach (string r in l.Skip(Math.Max(0, l.Length - x.N))) s.AppendLine(r);
+            }
+            string casa = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), a = Path.Combine(Carpeta, Esta.Exe + " log.txt");
+            File.WriteAllText(a, System.Text.RegularExpressions.Regex.Replace(s.ToString(), System.Text.RegularExpressions.Regex.Escape(casa), "%USERPROFILE%", System.Text.RegularExpressions.RegexOptions.IgnoreCase), System.Text.Encoding.UTF8);
+            return a;
         }
 
         public static void Error(Exception e)

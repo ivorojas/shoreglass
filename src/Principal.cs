@@ -844,6 +844,7 @@ namespace Shoreglass
                 // Con la PC exigida por otra cosa, la barra tiene que seguir respondiendo. Quieta no gasta casi nada.
                 try { using (var yo = Process.GetCurrentProcess()) yo.PriorityClass = ProcessPriorityClass.AboveNormal; } catch (Exception e) { Registro.Error(e); }
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { Registro.Uso("se cayó"); Registro.Error(e.ExceptionObject as Exception ?? new Exception("" + e.ExceptionObject)); Registro.Volcar(); };
                 app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e) { Registro.Error(e.Exception); e.Handled = true; };
                 Jefe j = null;
                 app.Startup += delegate
