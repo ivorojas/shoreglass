@@ -99,8 +99,8 @@ namespace Shoreglass
                 mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(Es != Modo.Nada); Rehacer(); } }, delegate { return new[] { pw, ph }; });
                 Atravesar(true);
             };
-            Musica.Cambio += AlMusica; Avisos.Cambio += AlAviso; Comun += AlComun; Apps.IconoListo += AlIcono;
-            Closed += delegate { cerrada = true; Frenar(); Comun -= AlComun; Musica.Cambio -= AlMusica; Avisos.Cambio -= AlAviso; Apps.IconoListo -= AlIcono; CompositionTarget.Rendering -= Cuadro; };
+            Musica.Cambio += AlMusica; Avisos.Cambio += AlAviso; Comun += AlComun; Sacado += AlSacar; Apps.IconoListo += AlIcono;
+            Closed += delegate { cerrada = true; Frenar(); Comun -= AlComun; Sacado -= AlSacar; Musica.Cambio -= AlMusica; Avisos.Cambio -= AlAviso; Apps.IconoListo -= AlIcono; CompositionTarget.Rendering -= Cuadro; };
             visto = Nuevo();
             tema = Musica.Actual;                       // lo que ya venía sonando no se anuncia, pero está
             if (tema != null) titulo = tema.Titulo + "|" + tema.Artista;
@@ -188,6 +188,11 @@ namespace Shoreglass
         // Lo que guardaste y quién usa el micrófono es lo mismo en todos los monitores.
         static event Action Comun;
         static void Contar() { var c = Comun; if (c != null) c(); }
+        // Un aviso sale en todos los monitores: si lo sacás en uno, se va de todos.
+        static event Action<Isla> Sacado;
+        void Sacar_() { var c = Sacado; if (Es == Modo.Aviso && c != null) c(this); }
+        void AlSacar(Isla de) { if (de == this || Es != Modo.Aviso) return; encima = false; hasta = DateTime.MinValue; Decidir(); }
+
         void AlComun() { Rehacer(); Decidir(); }
 
         static string mic = "";
@@ -359,6 +364,7 @@ namespace Shoreglass
             if (dentro != encima)
             {
                 encima = dentro; desdeEncima = ya;
+                if (!dentro) Sacar_();
                 if (!dentro) hasta = DateTime.MinValue;           // sacaste el mouse: se va en el acto, como la barra
             }
             // Salió sola a avisar algo y fuiste hacia ella: se abre entera, sin clic.
@@ -542,7 +548,7 @@ namespace Shoreglass
             return d;
         }
 
-        void Cerrar() { encima = false; hasta = DateTime.MinValue; Decidir(); }
+        void Cerrar() { Sacar_(); encima = false; hasta = DateTime.MinValue; Decidir(); }
 
         FrameworkElement Grande(out double w, out double h)
         {
