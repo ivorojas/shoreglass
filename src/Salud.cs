@@ -26,6 +26,8 @@ namespace Shoreglass
         internal static void Mirar(Jefe j)
         {
             Latido = Environment.TickCount;
+            var torcidas = Blindaje.Revisar();
+            if (torcidas.Count > 0) Registro.Uso("ventanas arregladas: " + string.Join(", ", torcidas));
             if (!j.Ajustes.Barra) { mal = bien = 0; Rendida = false; return; }
             string que = Falla(j);
             if (que == "")

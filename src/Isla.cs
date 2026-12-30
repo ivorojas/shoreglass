@@ -96,7 +96,7 @@ namespace Shoreglass
             Content = todo;
             SourceInitialized += delegate
             {
-                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(Es != Modo.Nada); Rehacer(); } });
+                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(Es != Modo.Nada); Rehacer(); } }, delegate { return new[] { pw, ph }; });
                 Atravesar(true);
             };
             Musica.Cambio += AlMusica; Avisos.Cambio += AlAviso; Comun += AlComun; Apps.IconoListo += AlIcono;
@@ -306,6 +306,7 @@ namespace Shoreglass
         void Ubicar(bool aca)
         {
             if (mango == IntPtr.Zero) return;
+            if (Nativo.IsIconic(mango)) Blindaje.Volver(this, mango);           // moverla minimizada le arruina el tamaño
             IntPtr tapa = aca ? Nativo.TapaTodo(Pant.Total) : IntPtr.Zero;       // una pantalla negra, o la foto congelada de una captura
             Nativo.SetWindowPos(mango, tapa != IntPtr.Zero ? tapa : (IntPtr)(-1), aca ? px : Lejos, aca ? py : Lejos, 0, 0, 0x11);
         }

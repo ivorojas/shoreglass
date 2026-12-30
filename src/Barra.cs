@@ -108,7 +108,7 @@ namespace Shoreglass
             Content = todo;
             SourceInitialized += delegate
             {
-                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(); Animar(); } });
+                mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(); Animar(); lienzo.InvalidateVisual(); } }, delegate { return tAlto == 0 ? null : new[] { Px(caben + tLado * 2), Px(tTecho + tAlto + tMargen) }; });
                 Rueda.Atender(mango, delegate { return mon; }, delegate(int v) { if (foco < 0 || piezas[foco].T != Tipo.Sistema) return false; Sonido.Mover(v > 0 ? 2 : -2); return true; });
             };
             Closed += delegate { cerrada = true; Lugar.Pedir(mango, mon, 0); CerrarAbierto(); foreach (var g in listos.Values.ToList()) Olvidar(g); CompositionTarget.Rendering -= Cuadro; };
@@ -418,14 +418,16 @@ namespace Shoreglass
             if (Nativo.IsIconic(mango)) return "minimizada";
             if (!Nativo.IsWindowVisible(mango)) return "escondida";
             if (piezas.Count == 0) return "vacía";
-            if (!Visible_ || (DateTime.Now - aparecio).TotalMilliseconds < 1500) return "";
             Rectangulo r;
-            if (!Nativo.GetWindowRect(mango, out r) || r.Izq > zona.Izq + 4 || r.Der < zona.Der - 4 || r.Arr > zona.Arr + 4 || r.Aba < mon.Aba - 4) return "fuera de lugar";
-            return baja.Y > Fuera / 2 ? "no termina de subir" : "";
+            if (!Nativo.GetWindowRect(mango, out r) || Math.Abs(r.Ancho - Px(caben + tLado * 2)) > 4 || Math.Abs(r.Alto - Px(tTecho + tAlto + tMargen)) > 4) return "de otro tamaño";
+            if (!Visible_ || (DateTime.Now - aparecio).TotalMilliseconds < 400) return "";
+            if (r.Izq > zona.Izq + 4 || r.Der < zona.Der - 4 || r.Arr > zona.Arr + 4 || r.Aba < mon.Aba - 4) return "fuera de lugar";
+            return baja.Y > Fuera / 2 && (DateTime.Now - aparecio).TotalMilliseconds > 1500 ? "no termina de subir" : "";
         }
 
         void Ubicar()
         {
+            if (Nativo.IsIconic(mango)) Blindaje.Volver(this, mango);           // moverla minimizada le arruina el tamaño
             int x = EnPantalla ? marcoIzq - Px(tLado) : LejosDeTodo, y = EnPantalla ? mon.Aba - Px(Height) : LejosDeTodo;
             IntPtr tapa = EnPantalla ? Nativo.TapaTodo(mon) : IntPtr.Zero;       // si algo tapa todo el monitor a propósito, la barra va justo abajo
             Nativo.SetWindowPos(mango, tapa != IntPtr.Zero ? tapa : (IntPtr)(-1), x, y, 0, 0, 0x11);
