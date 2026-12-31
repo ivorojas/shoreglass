@@ -192,7 +192,11 @@ namespace Shoreglass
         // Un juego o un video en pantalla completa en ese monitor.
         public static bool HayCompleta(Rectangulo mon)
         {
-            IntPtr v = GetForegroundWindow();
+            return EsCompleta(GetForegroundWindow(), mon);
+        }
+
+        public static bool EsCompleta(IntPtr v, Rectangulo mon)
+        {
             if (v == IntPtr.Zero || !DeOtroPrograma(v) || v == GetShellWindow() || IsZoomed(v)) return false;
             string c = Clase(v);
             if (c == "Progman" || c == "WorkerW" || c == "Windows.UI.Core.CoreWindow" || c == "XamlExplorerHostIslandWindow") return false;
@@ -218,6 +222,7 @@ namespace Shoreglass
         // El 1 del final dice si se apretó desde la última vez que se preguntó: así un toque más corto que la espera no se pierde.
         internal static Func<int, bool> LeerBoton = delegate(int k) { return (GetAsyncKeyState(k) & 0x8001) != 0; };
         internal static Func<IntPtr> LeerFrente = GetForegroundWindow;
+        internal static Func<IntPtr, bool> PonerFrente = SetForegroundWindow;
         internal static Func<List<Pantalla>> LeerPantallas = Monitores;
         internal static Func<int, int, int, int, int[]> LeerFondo = Lupa.Sacar;
 

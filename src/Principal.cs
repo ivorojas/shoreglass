@@ -502,7 +502,7 @@ namespace Shoreglass
             // Mover o minimizar una ventana cambia qué se ve en cada pantalla.
             movio = delegate(IntPtr g, uint que, IntPtr h, int ob, int hijo, uint hilo, uint cuando) { if (que == 0xB || que >= 0x16) Pronto(60); };
             SetWinEventHook(0xB, 0x17, IntPtr.Zero, movio, 0, 0, 2);
-            cambio = delegate(IntPtr g, uint que, IntPtr h, int ob, int hijo, uint hilo, uint cuando) { Ui.Probar(delegate { foreach (var b in Barras.ToList()) b.CambioElFrente(); }); };
+            cambio = delegate(IntPtr g, uint que, IntPtr h, int ob, int hijo, uint hilo, uint cuando) { Ui.Probar(delegate { Afuera.Usaste(h); foreach (var b in Barras.ToList()) b.CambioElFrente(); }); };
             SetWinEventHook(3, 3, IntPtr.Zero, cambio, 0, 0, 2);                 // pasaste a otra ventana
         }
 
@@ -513,7 +513,7 @@ namespace Shoreglass
         // Un clic afuera que no le llegó a nadie más: cierra lo que haya abierto.
         void Tocaron(Punto p)
         {
-            d.BeginInvoke((Action)delegate { Ui.Probar(delegate { Afuera.CerrarAjeno(); Ui.CerrarMenu(); foreach (var b in Barras.ToList()) b.Vigilar(p, p, DateTime.Now); Portapapeles.Vigilar(p); }); }, DispatcherPriority.Send);
+            d.BeginInvoke((Action)delegate { Ui.Probar(delegate { Afuera.CerrarAjeno(); Ui.CerrarMenu(); foreach (var b in Barras.ToList()) b.Vigilar(p, p, DateTime.Now); Portapapeles.Vigilar(p); Afuera.IrALaTocada(); }); }, DispatcherPriority.Send);
         }
 
         void Mouse()
@@ -653,7 +653,7 @@ namespace Shoreglass
             if (!Iguales(m, pantallas) && !Estable(m)) Pronto(EsperaPantallas);
             else if (!Iguales(m, pantallas))     // se conectó, movió o desconectó una pantalla
             {
-                pantallas = m;
+                pantallas = m; Afuera.Monitores = m;
                 Registro.Uso("pantallas " + string.Join(" y ", m.Select(p => p.Total.Ancho + "x" + p.Total.Alto + " a " + p.Factor.ToString("0.00"))));
                 var viejas = Barras;
                 var nuevas = m.Select(p => new Barra(this, p)).ToList();
@@ -664,7 +664,8 @@ namespace Shoreglass
                 Capturas.Preparar();
             }
 
-            IntPtr v = Nativo.GetForegroundWindow();
+            IntPtr v = Nativo.LeerFrente();
+            Afuera.Usaste(v);
             if (Nativo.DeOtroPrograma(v)) Activa = Apps.Duenia(v);
             LeerIdioma();
             if (Atencion.Count > 0) { Atencion.Remove(Activa); Atencion.RemoveWhere(h => !Nativo.IsWindow(h)); }

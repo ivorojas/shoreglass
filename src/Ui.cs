@@ -367,8 +367,8 @@ namespace Shoreglass
 
         internal void Aparecer()
         {
+            anterior = Nativo.LeerFrente();
             if (!IsLoaded) { if (pedido != null) pedido.Wait(60); Vidriar(); Show(); return; }
-            anterior = Nativo.GetForegroundWindow();
             if (vidrio.Source == null && pedido != null) { pedido.Wait(60); Vidriar(); }
             Dormir(false);
             Nativo.SetWindowPos(Mango, (IntPtr)(-1), px, py, 0, 0, 0x11);
@@ -417,11 +417,11 @@ namespace Shoreglass
         {
             yendose = false; Presente = false; turno++;
             raiz.BeginAnimation(OpacityProperty, null); raiz.Opacity = Casi;
-            bool tenia = Nativo.GetForegroundWindow() == Mango;
+            bool tenia = Nativo.LeerFrente() == Mango;
             Nativo.SetWindowPos(Mango, IntPtr.Zero, Lejos, Lejos, 0, 0, 0x15);
             Dormir(true);
             // Tenía el teclado: vuelve a la ventana que estabas usando.
-            if (tenia) Nativo.SetForegroundWindow(anterior != Mango && Nativo.IsWindow(anterior) && Nativo.IsWindowVisible(anterior) && !Nativo.IsIconic(anterior) ? anterior : Nativo.GetShellWindow());
+            if (tenia) Nativo.PonerFrente(anterior != Mango && Nativo.IsWindow(anterior) && Nativo.IsWindowVisible(anterior) && !Nativo.IsIconic(anterior) ? anterior : Nativo.GetShellWindow());
             Avisar(AlCerrar);
         }
 

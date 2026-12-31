@@ -209,7 +209,8 @@ namespace Shoreglass
                 if (suena) sonaron[quien] = DateTime.Now;
                 DateTime ultima;
                 if (principal != null && quien == esa || !sonaron.TryGetValue(quien, out ultima) || (DateTime.Now - ultima).TotalSeconds > 30 || l.Count == 3) continue;
-                var p = await Con(s.TryGetMediaPropertiesAsync());
+                Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties p = null;
+                try { p = await Con(s.TryGetMediaPropertiesAsync()); } catch { }          // hay programas que no se dejan leer: que no arrastren a los demás
                 if (p == null) continue;
                 var c = s.GetPlaybackInfo().Controls;
                 var de = s;

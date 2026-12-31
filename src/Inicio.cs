@@ -79,8 +79,8 @@ namespace Shoreglass
         void TomarTeclado(int vez)
         {
             if (!Presente || !IsHitTestVisible || Ui.MenuAbierto) return;       // ya se cerró, o se está yendo
-            if (vez > 0 && (Nativo.GetForegroundWindow() == Mango || tuvoFoco)) return;
-            if (vez < 2) Nativo.SetForegroundWindow(Mango); else Nativo.SwitchToThisWindow(Mango, true);
+            if (vez > 0 && (Nativo.LeerFrente() == Mango || tuvoFoco)) return;
+            if (vez < 2) Nativo.PonerFrente(Mango); else Nativo.SwitchToThisWindow(Mango, true);
             Activate();
             Keyboard.Focus(buscar);
             if (vez == 3) return;
@@ -190,7 +190,7 @@ namespace Shoreglass
         }
 
         public override bool UsaEscape { get { return true; } }
-        public override bool PerdioElFoco { get { return tuvoFoco && Nativo.DeOtroPrograma(Nativo.GetForegroundWindow()); } }
+        public override bool PerdioElFoco { get { return tuvoFoco && Nativo.DeOtroPrograma(Nativo.LeerFrente()); } }
 
         // ---------- teclado ----------
 

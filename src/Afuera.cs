@@ -10,6 +10,7 @@ namespace Shoreglass
 {
     // Con un menú o un panel abierto, el clic de afuera solo lo cierra: no le llega a lo que hay abajo (un video, un botón).
     // Vale para lo de Shoreglass y para los menús que abren los programas desde los íconos ocultos, que muchas veces quedan colgados.
+    // El teclado queda en la ventana que tocaste, no en la que estabas. Y si venías de un juego en pantalla completa ese clic sí llega: no es para cerrar, es para irte ahí.
     // El gancho del mouse existe únicamente mientras hay algo abierto.
     public static class Afuera
     {
@@ -85,10 +86,38 @@ namespace Shoreglass
             IntPtr h = Bajo(p);
             if (h != IntPtr.Zero && !Nativo.DeOtroPrograma(h)) return false;            // tocaste el menú, el panel o la barra
             if (h != IntPtr.Zero && ajeno != IntPtr.Zero && EsDelMenu(h)) return false;
-            soltar |= boton;
+            IntPtr v = Nativo.LeerFrente();
+            tocada = Nativo.Raiz(h);
+            bool pasa = tocada != IntPtr.Zero && DeUnJuego(Nativo.DeOtroPrograma(v) ? v : ultima, tocada);
+            if (!pasa) soltar |= boton;
             var a = aviso;
             if (a != null) Task.Run(delegate { a(p); });
-            return true;
+            return !pasa;
+        }
+
+        // ---------- dónde queda el teclado ----------
+
+        static volatile IntPtr ultima_ = IntPtr.Zero, tocada_ = IntPtr.Zero;
+        static IntPtr ultima { get { return ultima_; } set { ultima_ = value; } }        // la última ventana de otro programa que usaste
+        static IntPtr tocada { get { return tocada_; } set { tocada_ = value; } }
+        internal static volatile List<Pantalla> Monitores = new List<Pantalla>();
+
+        internal static void Usaste(IntPtr v) { if (v != IntPtr.Zero && Nativo.DeOtroPrograma(v)) ultima = v; }
+
+        // Venías de algo en pantalla completa (o que se minimizó solo al perder el teclado, como hacen algunos juegos) y tocaste otra ventana.
+        static bool DeUnJuego(IntPtr de, IntPtr a)
+        {
+            if (de == IntPtr.Zero || !Nativo.IsWindow(de) || Nativo.Raiz(de) == a) return false;
+            return Nativo.IsIconic(de) || Monitores.Any(m => Nativo.EsCompleta(de, m.Total));
+        }
+
+        // Al cerrar lo nuestro, Windows (o el propio panel) le daría el teclado a la ventana de antes: va a la que tocaste.
+        internal static void IrALaTocada()
+        {
+            IntPtr h = tocada, v = Nativo.LeerFrente();
+            tocada = IntPtr.Zero;
+            if (h == IntPtr.Zero || v == IntPtr.Zero || Nativo.DeOtroPrograma(v)) return;          // el teclado no lo teníamos nosotros
+            if (Nativo.IsWindow(h) && Nativo.IsWindowVisible(h) && Nativo.DeOtroPrograma(h) && (Nativo.GetWindowLong(h, -20) & 0x8000000) == 0) Nativo.PonerFrente(h);
         }
 
         // ---------- menús de otros programas, abiertos desde los íconos ocultos ----------

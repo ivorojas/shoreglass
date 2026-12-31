@@ -1224,7 +1224,7 @@ namespace Shoreglass
                 {
                     Dispatcher.BeginInvoke((Action)delegate
                     {
-                        if (!menuAbierto && Nativo.GetForegroundWindow() == mango && Nativo.IsWindowVisible(volver) && !Nativo.IsIconic(volver)) Nativo.SetForegroundWindow(volver);
+                        if (!menuAbierto && Nativo.LeerFrente() == mango && Nativo.IsWindowVisible(volver) && !Nativo.IsIconic(volver)) Nativo.PonerFrente(volver);
                     });
                 });
             };
@@ -1235,7 +1235,7 @@ namespace Shoreglass
                 m.PlacementTarget = lienzo; m.Placement = PlacementMode.Custom;
                 m.CustomPopupPlacementCallback = delegate(Size s, Size t, Point o) { return new[] { new CustomPopupPlacement(new Point((p.X + p.W / 2) * Escala - s.Width / 2, tTecho * Escala - s.Height - 20 * f), PopupPrimaryAxis.None) }; };
             }
-            Nativo.SetForegroundWindow(mango);
+            Nativo.PonerFrente(mango);
             m.IsOpen = true;
             Animar();
         }
