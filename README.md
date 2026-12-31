@@ -10,7 +10,7 @@ The interface follows the language of Windows: Spanish if Windows is in Spanish,
 - A floating glass bar on every monitor. It can hide itself or stay in view and reserve its space.
 - Its own Start panel with search, pinned apps and the full app list.
 - Clock panel with notifications, calendar and weather (now, hour by hour, next days).
-- Sound panel: volume, volume per app, output and microphone, brightness, network and Bluetooth.
+- Sound panel: volume, volume per app, output and microphone, brightness, network and Bluetooth. On laptops, battery and power mode.
 - Hidden tray icons that you can drag onto the bar to keep them in view.
 - Window previews, drag to reorder, `Win+1`…`Win+0`, `Win+Tab` with every window at once.
 

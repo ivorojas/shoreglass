@@ -120,7 +120,7 @@ namespace Shoreglass
             Mezcla = G("M4,2 V6 M4,9.6 V16 M9,2 V9.4 M9,13 V16 M14,2 V4.4 M14,8 V16 M5.8,7.8 A1.8,1.8 0 1 1 5.79,7.7 M10.8,11.2 A1.8,1.8 0 1 1 10.79,11.1 M15.8,6.2 A1.8,1.8 0 1 1 15.79,6.1"),
             Onda1 = G("M7,13.7 A3,3 0 0 1 11,13.7"), Onda2 = G("M4,10.4 A7.2,7.2 0 0 1 14,10.4"), Onda3 = G("M1,7 A11.5,11.5 0 0 1 17,7");
 
-        const double AltoBrillo = 50, Renglon = 40, Tarjeta = 98, Resto = 16 + 40 + 42 + 26 + 21 + 120 + 16;
+        const double AltoPila = 50, AltoBrillo = 50, Renglon = 40, Tarjeta = 98, Resto = 16 + 40 + 42 + 26 + 21 + 120 + 16;
 
         readonly Pantalla pantalla;
         readonly double alto;
@@ -141,6 +141,8 @@ namespace Shoreglass
         readonly StackPanel muestra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 8, 0) };
         string muestraDe;
         readonly DispatcherTimer mirarApps = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };        // solo con la página de las apps abierta
+        readonly TextBlock modo = Ui.Texto("", 12.5, false, 200);        // el modo de energía puesto
+        FrameworkElement deEnergia;
         readonly string pilaDicha;          // lo que dice de la batería. Si cambió, se arma de nuevo
         static string Pila(Energia.Estado e) { return e == null ? "" : e.Porciento + e.Detalle; }
         int dibujado = -2;
@@ -158,7 +160,7 @@ namespace Shoreglass
         static double Alto(Pantalla p)
         {
             var l = Sonido.Parlantes;           // null: recién arranca
-            return Resto + AltoSalidas(l == null ? 1 : l.Count) + (Musica.Actual != null ? Tarjeta : 0) + (HayMic ? 42 : 0) + (Energia.Leer() != null ? 42 : 0) + (Brillo.Valor(p) >= 0 ? AltoBrillo : 0);
+            return Resto + AltoSalidas(l == null ? 1 : l.Count) + (Musica.Actual != null ? Tarjeta : 0) + (HayMic ? 42 : 0) + (Energia.Leer() != null ? AltoPila : 0) + (Brillo.Valor(p) >= 0 ? AltoBrillo : 0);
         }
 
         // Se llama una vez al arrancar la barra. Todo pasa en otro hilo.
@@ -197,12 +199,13 @@ namespace Shoreglass
             {
                 var fb = new DockPanel { Margin = new Thickness(7, 0, 9, 0) };
                 var ib = Ui.Dibujo(Dibujos.Pila, 21); ib.Margin = new Thickness(0, 0, 17, 0);
-                var ob = Ui.Texto(pila.Detalle, 12.5, false, 175);
+                modo.Margin = new Thickness(8, 0, 0, 1);
                 var sb = Ui.Dibujo(Dibujos.Derecha, 14, Ui.Blanco(170)); sb.Margin = new Thickness(8, 0, 0, 0);
-                DockPanel.SetDock(ib, Dock.Left); DockPanel.SetDock(sb, Dock.Right); DockPanel.SetDock(ob, Dock.Right);
-                fb.Children.Add(ib); fb.Children.Add(sb); fb.Children.Add(ob); fb.Children.Add(Ui.Texto(Tr.E("Batería ", "Battery ") + pila.Porciento + " %", 13.5, false));
-                var irPila = Ui.Boton(fb, delegate { Afuera("ms-settings:batterysaver"); });
-                irPila.Height = 38; irPila.Margin = new Thickness(0, 0, 0, 4);
+                DockPanel.SetDock(ib, Dock.Left); DockPanel.SetDock(sb, Dock.Right); DockPanel.SetDock(modo, Dock.Right);
+                fb.Children.Add(ib); fb.Children.Add(sb); fb.Children.Add(modo); fb.Children.Add(DosLineas(Ui.Texto(Tr.E("Batería ", "Battery ") + pila.Porciento + " %", 13.5, false), Ui.Texto(pila.Detalle, 12, false, 175), 0));
+                // Donde Windows no deja cambiar el modo, queda el acceso a su Configuración.
+                var irPila = Ui.Boton(fb, delegate { if (Modo() == Energia.NoSePuede) Afuera("ms-settings:batterysaver"); else Ir(deEnergia = PaginaEnergia()); });
+                irPila.Height = AltoPila - 4; irPila.Margin = new Thickness(0, 0, 0, 4);
                 s.Children.Add(irPila);
             }
 
@@ -312,7 +315,7 @@ namespace Shoreglass
         }
 
         protected override bool PuedeCambiar { get { return pagina == null; } }           // en otra página sigue tranquilo hasta que vuelvas
-        protected override void CadaSegundo() { LeerLuna(); }                            // de esto Windows no avisa
+        protected override void CadaSegundo() { LeerLuna(); LeerModo(); if (pagina != null && pagina == deEnergia) alDia(); }                            // de esto Windows no avisa
         protected override bool DelMismoTamanio { get { return Alto(pantalla) == alto && Pila(Energia.Leer()) == pilaDicha; } }
         internal static Action<string> Abrir = Apps.Abrir;
 
@@ -377,9 +380,9 @@ namespace Shoreglass
 
         void LeerTodo()
         {
-            LeerMusica(); LeerVolumen(); LeerMuestra(); LeerBrillo(); LeerSalidas(); LeerMic(); LeerBotones();
+            LeerMusica(); LeerVolumen(); LeerMuestra(); LeerBrillo(); LeerSalidas(); LeerMic(); LeerBotones(); LeerModo();
             // Si algo aparece con el panel abierto, la lista de salidas cede lugar. Si ni así entra, queda para la próxima vez que se abra.
-            double libre = alto - Resto - (pilaDicha != "" ? 42 : 0);
+            double libre = alto - Resto - (pilaDicha != "" ? AltoPila : 0);
             foreach (var f in new[] { Tuple.Create((FrameworkElement)filaMic, 42.0), Tuple.Create((FrameworkElement)filaBrillo, AltoBrillo), Tuple.Create((FrameworkElement)musica, Tarjeta) })
             {
                 if (f.Item1.Visibility != Visibility.Visible) continue;
@@ -803,6 +806,48 @@ namespace Shoreglass
                 if (l.Count == 0) s.Children.Add(Nota_(Tr.E("No hay ningún micrófono conectado.", "No microphone connected.")));
             };
             return Pagina(Tr.E("Micrófono", "Microphone"), llave, todoMic, Tr.E("Más opciones de sonido", "More sound options"), "ms-settings:sound");
+        }
+
+        // ---------- modo de energía ----------
+
+        static bool Enchufada { get { var e = Energia.Leer(); return e == null || e.Enchufada; } }
+        static int Modo() { return Energia.LeerModo(Enchufada); }
+
+        void LeerModo() { if (pilaDicha != "") modo.Text = Energia.Corto(Modo()); }
+
+        internal FrameworkElement PaginaEnergia()
+        {
+            var s = new StackPanel();
+            string antes = null;
+            bool fallo = false;
+            Action dibujar = null;
+            dibujar = delegate
+            {
+                bool con = Enchufada;
+                int n = Modo();
+                string k = con + " " + n + fallo;
+                if (k == antes) return;
+                antes = k;
+                s.Children.Clear();
+                s.Children.Add(Rotulo(con ? Tr.E("Mientras está enchufada", "While plugged in") : Tr.E("Mientras usa la batería", "While on battery")));
+                for (int i = 2; i >= 0; i--)
+                {
+                    int este = i;
+                    bool si = i == n;
+                    var d = new DockPanel { Margin = new Thickness(8, 0, 8, 0) };
+                    var tilde = Ui.Dibujo(Dibujos.Tilde, 17, new SolidColorBrush(Ui.Azul));
+                    tilde.Opacity = si ? 1 : 0;
+                    DockPanel.SetDock(tilde, Dock.Left);
+                    d.Children.Add(tilde); d.Children.Add(DosLineas(Ui.Texto(Energia.Largo(i), 13.5, si), Ui.Texto(Energia.Que(i), 12, false, 165), 10));
+                    var b = Ui.Boton(d, delegate { fallo = !Energia.PonerModo(Enchufada, este); dibujar(); LeerModo(); }, null, (byte)(si ? 22 : 0));
+                    b.Height = 52; b.Margin = new Thickness(0, 0, 0, 2);
+                    s.Children.Add(b);
+                }
+                if (fallo) s.Children.Add(Nota_(Tr.E("Windows no dejó cambiarlo.", "Windows did not allow the change.")));
+                s.Children.Add(Nota_(con ? Tr.E("Con la batería se usa otro, que se elige cuando está desenchufada.", "On battery it uses another one, which you choose while unplugged.") : Tr.E("Enchufada se usa otro, que se elige cuando está enchufada.", "Plugged in it uses another one, which you choose while plugged in.")));
+            };
+            alDia = dibujar;
+            return Pagina(Tr.E("Modo de energía", "Power mode"), null, s, Tr.E("Más opciones de energía", "More power options"), "ms-settings:batterysaver");
         }
 
         internal FrameworkElement PaginaBluetooth()
