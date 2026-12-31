@@ -37,6 +37,48 @@ namespace Shoreglass
             return new Estado { Porciento = d.porciento, Enchufada = d.enchufe == 1, Cargando = (d.carga & 8) != 0, Minutos = d.queda < 0 ? -1 : d.queda / 60 };
         };
 
+        // ---------- el ahorro de energía ----------
+
+        delegate uint Aviso(IntPtr nada, uint tipo, IntPtr datos);
+        [StructLayout(LayoutKind.Sequential)] struct Escucha { public Aviso F; public IntPtr Nada; }
+        [DllImport("powrprof.dll")] static extern uint PowerSettingRegisterNotification(ref Guid que, uint como, ref Escucha e, out IntPtr h);
+        [DllImport("ntdll.dll")] static extern int NtUpdateWnfStateData(ref ulong nombre, byte[] datos, int largo, IntPtr tipo, IntPtr sesion, uint sello, uint mirar);
+
+        static readonly Aviso alCambiar = delegate(IntPtr nada, uint tipo, IntPtr d)
+        {
+            try { if (tipo == 0x8013 && Marshal.ReadInt32(d, 16) >= 1) Llego(Marshal.ReadByte(d, 20) != 0 ? 1 : 0); } catch (Exception e) { Registro.Error(e); }
+            return 0;
+        };                                      // guardado para que no lo borre el recolector
+        static IntPtr escucha;
+
+        internal static volatile int Ahorro = -1;       // -1: Windows no lo dice. 0 apagado, 1 prendido (por vos o solo, con poca batería)
+        internal static event Action Cambio;            // llega desde otro hilo
+
+        internal static void Llego(int n) { if (n == Ahorro) return; Ahorro = n; var c = Cambio; if (c != null) c(); }
+
+        // Windows avisa el estado al empezar y cada vez que cambia. Lo que dice GetSystemPowerStatus no sirve: enchufada dice siempre que está apagado.
+        internal static Action EscucharAhorro = delegate
+        {
+            if (escucha != IntPtr.Zero || Leer() == null) return;
+            try
+            {
+                var g = new Guid("550e8400-e29b-41d4-a716-446655440000"); var e = new Escucha { F = alCambiar };
+                PowerSettingRegisterNotification(ref g, 2, ref e, out escucha);
+            }
+            catch (EntryPointNotFoundException) { }
+            catch (DllNotFoundException) { }
+        };
+
+        // Lo mismo que escribe el interruptor de la Configuración de Windows: 1 siempre prendido, 2 apagado. Falso si no se pudo.
+        internal static Func<bool, bool> PonerAhorro = delegate(bool si)
+        {
+            int r;
+            try { ulong n = 0x41c6013da3bc3075; r = NtUpdateWnfStateData(ref n, BitConverter.GetBytes(si ? 1 : 2), 4, IntPtr.Zero, IntPtr.Zero, 0, 0); }
+            catch (EntryPointNotFoundException) { r = -1; }
+            Registro.Uso("ahorro de energía " + (si ? "prendido" : "apagado") + (r == 0 ? "" : ": NO FUNCIONÓ, error " + r.ToString("X8")));
+            return r == 0;
+        };
+
         // ---------- el modo de energía de Windows ----------
 
         [DllImport("powrprof.dll")] static extern uint PowerGetUserConfiguredACPowerMode(out Guid g);

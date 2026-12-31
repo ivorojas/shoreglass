@@ -120,7 +120,7 @@ namespace Shoreglass
             Mezcla = G("M4,2 V6 M4,9.6 V16 M9,2 V9.4 M9,13 V16 M14,2 V4.4 M14,8 V16 M5.8,7.8 A1.8,1.8 0 1 1 5.79,7.7 M10.8,11.2 A1.8,1.8 0 1 1 10.79,11.1 M15.8,6.2 A1.8,1.8 0 1 1 15.79,6.1"),
             Onda1 = G("M7,13.7 A3,3 0 0 1 11,13.7"), Onda2 = G("M4,10.4 A7.2,7.2 0 0 1 14,10.4"), Onda3 = G("M1,7 A11.5,11.5 0 0 1 17,7");
 
-        const double AltoPila = 50, AltoBrillo = 50, Renglon = 40, Tarjeta = 98, Resto = 16 + 40 + 42 + 26 + 21 + 120 + 16;
+        const double AltoPila = 50, AltoAhorro = 42, AltoBrillo = 50, Renglon = 40, Tarjeta = 98, Resto = 16 + 40 + 42 + 26 + 21 + 120 + 16;
 
         readonly Pantalla pantalla;
         readonly double alto;
@@ -143,6 +143,8 @@ namespace Shoreglass
         readonly DispatcherTimer mirarApps = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };        // solo con la página de las apps abierta
         readonly TextBlock modo = Ui.Texto("", 12.5, false, 200);        // el modo de energía puesto
         FrameworkElement deEnergia;
+        Interruptor llaveAhorro;            // null: no hay batería, o Windows no dice si está prendido
+        DateTime tocado = DateTime.MinValue;
         readonly string pilaDicha;          // lo que dice de la batería. Si cambió, se arma de nuevo
         static string Pila(Energia.Estado e) { return e == null ? "" : e.Porciento + e.Detalle; }
         int dibujado = -2;
@@ -160,13 +162,13 @@ namespace Shoreglass
         static double Alto(Pantalla p)
         {
             var l = Sonido.Parlantes;           // null: recién arranca
-            return Resto + AltoSalidas(l == null ? 1 : l.Count) + (Musica.Actual != null ? Tarjeta : 0) + (HayMic ? 42 : 0) + (Energia.Leer() != null ? AltoPila : 0) + (Brillo.Valor(p) >= 0 ? AltoBrillo : 0);
+            return Resto + AltoSalidas(l == null ? 1 : l.Count) + (Musica.Actual != null ? Tarjeta : 0) + (HayMic ? 42 : 0) + (Energia.Leer() != null ? AltoPila : 0) + (HayAhorro ? AltoAhorro : 0) + (Brillo.Valor(p) >= 0 ? AltoBrillo : 0);
         }
 
         // Se llama una vez al arrancar la barra. Todo pasa en otro hilo.
         public static void Empezar()
         {
-            System.Threading.Tasks.Task.Delay(1500).ContinueWith(delegate { Ui.Probar(delegate { Sonido.Empezar(); Redes.Empezar(); Musica.Empezar(); Bluetooth.Empezar(); }); });
+            System.Threading.Tasks.Task.Delay(1500).ContinueWith(delegate { Ui.Probar(delegate { Sonido.Empezar(); Redes.Empezar(); Musica.Empezar(); Bluetooth.Empezar(); Energia.EscucharAhorro(); }); });
         }
 
         public PanelSonido(Pantalla p, double cx, double piso) : this(p, cx, piso, Alto(p)) { }
@@ -207,6 +209,17 @@ namespace Shoreglass
                 var irPila = Ui.Boton(fb, delegate { if (Modo() == Energia.NoSePuede) Afuera("ms-settings:batterysaver"); else Ir(deEnergia = PaginaEnergia()); });
                 irPila.Height = AltoPila - 4; irPila.Margin = new Thickness(0, 0, 0, 4);
                 s.Children.Add(irPila);
+                if (HayAhorro)
+                {
+                    var fa = new DockPanel { Margin = new Thickness(7, 0, 6, 0) };
+                    var ia = Ui.Dibujo(Dibujos.Hoja, 20); ia.Margin = new Thickness(1, 0, 17, 0);
+                    llaveAhorro = new Interruptor(delegate { }) { IsHitTestVisible = false };           // toca toda la fila
+                    DockPanel.SetDock(ia, Dock.Left); DockPanel.SetDock(llaveAhorro, Dock.Right);
+                    fa.Children.Add(ia); fa.Children.Add(llaveAhorro); fa.Children.Add(Ui.Texto(Tr.E("Ahorro de energía", "Energy saver"), 13.5, false));
+                    var tocaAhorro = Ui.Boton(fa, delegate { Ahorrar(!llaveAhorro.Prendido); });
+                    tocaAhorro.Height = AltoAhorro - 4; tocaAhorro.Margin = new Thickness(0, 0, 0, 4);
+                    s.Children.Add(tocaAhorro);
+                }
             }
 
             filaBrillo.Children.Clear();
@@ -286,7 +299,7 @@ namespace Shoreglass
                 if (puesto) return;
                 puesto = true; cerrado = false;
                 Registro.Medir("sonido: luz nocturna", LeerLuna, 4); Registro.Medir("sonido: leer todo", LeerTodo, 4);
-                Apps.IconoListo += aviso;
+                Apps.IconoListo += aviso; Energia.Cambio += aviso;
                 Sonido.Cambio += aviso; Musica.Cambio += aviso; Brillo.Cambio += aviso; Redes.Cambio += aviso; Wifi.Cambio += aviso;
                 Bluetooth.Cambio += aviso; Antena.Bluetooth.Cambio += aviso; Antena.Wifi.Cambio += aviso;
                 // Se muestra lo que ya se sabía y, mientras, se vuelve a mirar por las dudas.
@@ -295,7 +308,7 @@ namespace Shoreglass
             AlCerrar += delegate
             {
                 cerrado = true;
-                mirarApps.Stop(); Apps.IconoListo -= aviso;
+                mirarApps.Stop(); Apps.IconoListo -= aviso; Energia.Cambio -= aviso;
                 Sonido.Cambio -= aviso; Musica.Cambio -= aviso; Brillo.Cambio -= aviso; Redes.Cambio -= aviso; Wifi.Cambio -= aviso;
                 Bluetooth.Cambio -= aviso; Antena.Bluetooth.Cambio -= aviso; Antena.Wifi.Cambio -= aviso;
                 DejarWifi();
@@ -382,7 +395,7 @@ namespace Shoreglass
         {
             LeerMusica(); LeerVolumen(); LeerMuestra(); LeerBrillo(); LeerSalidas(); LeerMic(); LeerBotones(); LeerModo();
             // Si algo aparece con el panel abierto, la lista de salidas cede lugar. Si ni así entra, queda para la próxima vez que se abra.
-            double libre = alto - Resto - (pilaDicha != "" ? AltoPila : 0);
+            double libre = alto - Resto - (pilaDicha != "" ? AltoPila : 0) - (llaveAhorro != null ? AltoAhorro : 0);
             foreach (var f in new[] { Tuple.Create((FrameworkElement)filaMic, 42.0), Tuple.Create((FrameworkElement)filaBrillo, AltoBrillo), Tuple.Create((FrameworkElement)musica, Tarjeta) })
             {
                 if (f.Item1.Visibility != Visibility.Visible) continue;
@@ -813,7 +826,22 @@ namespace Shoreglass
         static bool Enchufada { get { var e = Energia.Leer(); return e == null || e.Enchufada; } }
         static int Modo() { return Energia.LeerModo(Enchufada); }
 
-        void LeerModo() { if (pilaDicha != "") modo.Text = Energia.Corto(Modo()); }
+        void LeerModo()
+        {
+            if (pilaDicha == "") return;
+            modo.Text = Energia.Corto(Modo()); modo.Opacity = Energia.Ahorro == 1 ? 0.45 : 1;          // con el ahorro prendido, Windows no lo aplica
+            // Recién tocado manda lo que elegiste: Windows tarda un instante en avisar. Después, siempre lo que diga Windows.
+            if (llaveAhorro != null && (DateTime.Now - tocado).TotalMilliseconds > 1500) llaveAhorro.Prendido = Energia.Ahorro == 1;
+        }
+
+        static bool HayAhorro { get { return Energia.Ahorro >= 0 && Energia.Leer() != null; } }
+
+        void Ahorrar(bool si)
+        {
+            if (!Energia.PonerAhorro(si)) { Afuera("ms-settings:batterysaver"); return; }
+            tocado = DateTime.Now;
+            if (llaveAhorro != null) llaveAhorro.Prendido = si;
+        }
 
         internal FrameworkElement PaginaEnergia()
         {
@@ -825,10 +853,18 @@ namespace Shoreglass
             {
                 bool con = Enchufada;
                 int n = Modo();
-                string k = con + " " + n + fallo;
+                bool ahorra = Energia.Ahorro == 1;
+                string k = con + " " + n + fallo + ahorra;
                 if (k == antes) return;
                 antes = k;
                 s.Children.Clear();
+                if (ahorra)
+                {
+                    var aviso = new StackPanel();
+                    aviso.Children.Add(new TextBlock { Text = Tr.E("Con el ahorro de energía prendido, Windows no aplica estos modos.", "While energy saver is on, Windows does not apply these modes."), FontSize = 13, Foreground = Ui.Blanco(215), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 2, 10) });
+                    aviso.Children.Add(Accion(Tr.E("Apagar el ahorro", "Turn energy saver off"), delegate { Ahorrar(false); }, 50));
+                    s.Children.Add(new Border { Child = aviso, CornerRadius = new CornerRadius(14), Background = Ui.Blanco(22), Padding = new Thickness(12, 11, 12, 12) });
+                }
                 s.Children.Add(Rotulo(con ? Tr.E("Mientras está enchufada", "While plugged in") : Tr.E("Mientras usa la batería", "While on battery")));
                 for (int i = 2; i >= 0; i--)
                 {
