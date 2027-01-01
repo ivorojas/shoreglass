@@ -174,7 +174,7 @@ namespace Shoreglass
                 return filas[i] = f;
             }
 
-            public void PonerIconos() { foreach (var h in hechas) if (h.Value.Source == null) h.Value.Source = Nitido.AMedida(apps[h.Key].Chico, panel.Pixeles(24)); }
+            public void PonerIconos() { foreach (var h in hechas) if (h.Value.Source == null || apps[h.Key].Chico != null) h.Value.Source = Nitido.AMedida(apps[h.Key].Chico, panel.Pixeles(24)); }
         }
 
         ListaPerezosa lista;

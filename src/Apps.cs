@@ -23,6 +23,7 @@ namespace Shoreglass
         public string Nombre = "";
         public bool Fijado, Cargando;   // Cargando: todavía no se sabe de dónde sale su ícono
         public ImageSource Chico;    // ícono para las listas del Inicio
+        internal string Sello = "";  // de cuándo es ese ícono
         public List<IntPtr> Ventanas = new List<IntPtr>();
 
         public string Clave { get { return Id != "" ? Id : Exe; } }
@@ -56,7 +57,7 @@ namespace Shoreglass
         internal static bool EsRuta(string s) { return s.Length > 3 && (s[1] == ':' && s[2] == '\\' || s.StartsWith("\\\\")); }
     }
 
-    public static class Apps
+    public static partial class Apps
     {
         [StructLayout(LayoutKind.Sequential)]
         struct ClaveProp { public Guid g; public int n; }
@@ -443,7 +444,7 @@ namespace Shoreglass
                 if (sinIcono.TryGetValue(k, out cuando) && (DateTime.Now - cuando).TotalSeconds < 10) return null;
                 iconos.TryRemove(k, out r);              // la ventana pudo haber puesto su ícono más tarde: lo vuelvo a buscar
             }
-            var b = new Programa { Id = a.Id, Exe = a.Exe, Abrir = a.Abrir, Nombre = a.Nombre, Ventanas = a.Ventanas.ToList() };
+            var b = Copia(a);
             cargando = !Luego(k, delegate { return Icono(b); }, out r);
             return r == null ? null : Medida(k, r, lado);
         }
@@ -463,7 +464,7 @@ namespace Shoreglass
             return r;
         }
 
-        static string Clave(Programa a) { return "app:" + a.Clave + "|" + a.Abrir; }
+        static string Clave(Programa a) { return "app:" + a.Clave + "|" + a.Abrir + (a.Fijado ? "|fijado" : ""); }
 
         // Ícono grande tal como lo muestra Windows. Devuelve null si la ruta no existe.
         static ImageSource Icono(string ruta)
@@ -490,6 +491,11 @@ namespace Shoreglass
         }
 
         internal static ImageSource Cargar(string ruta, int lado)
+        {
+            return DelArchivo(ruta, lado) ?? DeWindows(ruta, lado);
+        }
+
+        static ImageSource DeWindows(string ruta, int lado)
         {
             ImageSource r = null;
             Guid g = typeof(IImagen).GUID;
@@ -535,9 +541,7 @@ namespace Shoreglass
             DateTime cuando;
             if (iconos.TryGetValue(k, out r) && r != null) return r;
             if (sinIcono.TryGetValue(k, out cuando) && (DateTime.Now - cuando).TotalSeconds < 10) return null;    // no insistir en cada cuadro
-            if (a.Abrir != "" && (a.Abrir != a.Exe || a.Id == "")) r = Icono(a.Abrir);
-            if (r == null && a.Ventanas.Count > 0) r = IconoVentana(a.Ventanas[0]);
-            if (r == null && a.Exe != "") r = Icono(a.Exe);
+            r = Elegir(a);
             if (r == null) sinIcono[k] = DateTime.Now;
             return iconos[k] = r;
         }

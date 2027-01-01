@@ -53,7 +53,7 @@ namespace Shoreglass
                 if (listo != null) d.BeginInvoke(listo);
                 // Los íconos van después y en este mismo hilo, así la barra nunca se traba por ellos.
                 if (apps == null || AlTenerIconos == null) return;
-                foreach (var a in apps.Where(z => z.Chico == null).ToList()) a.Chico = Apps.Cargar(a.Abrir, 96);
+                foreach (var a in apps.Where(z => z.Chico == null).ToList()) a.Chico = Apps.CargarChico(a, 96);
                 d.BeginInvoke(AlTenerIconos);
             }) { IsBackground = true, Priority = ThreadPriority.Lowest };
             t.SetApartmentState(ApartmentState.STA);
@@ -91,7 +91,13 @@ namespace Shoreglass
             Marshal.ReleaseComObject(shell);
             // Si ya las conocía, conservo sus íconos.
             var antes = apps;
-            if (antes != null) foreach (var a in l) { var v = antes.FirstOrDefault(z => z.Id == a.Id); if (v != null) a.Chico = v.Chico; }
+            foreach (var a in l)
+            {
+                a.Sello = Apps.Sello(a);
+                var v = antes == null ? null : antes.FirstOrDefault(z => z.Id == a.Id);
+                if (v == null) continue;
+                if (v.Sello == a.Sello) a.Chico = v.Chico; else Apps.Olvidar(a);          // se actualizó: se vuelve a pedir
+            }
             return l.OrderBy(a => a.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 

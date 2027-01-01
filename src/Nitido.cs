@@ -11,7 +11,7 @@ namespace Shoreglass
     {
         static readonly Dictionary<Tuple<ImageSource, int>, ImageSource> hechos = new Dictionary<Tuple<ImageSource, int>, ImageSource>();
 
-        static int[] Pixeles(BitmapSource s, out int w, out int h)
+        internal static int[] Pixeles(BitmapSource s, out int w, out int h)
         {
             BitmapSource b = s.Format == PixelFormats.Pbgra32 ? s : new FormatConvertedBitmap(s, PixelFormats.Pbgra32, null, 0);
             w = b.PixelWidth; h = b.PixelHeight;

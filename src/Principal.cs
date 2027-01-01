@@ -682,6 +682,7 @@ namespace Shoreglass
             foreach (var a in l) if (!orden.Contains(a.Clave)) orden.Add(a.Clave);
             orden.RemoveAll(k => l.All(a => a.Clave != k));
             l = l.OrderBy(a => orden.IndexOf(a.Clave)).ToList();
+            Apps.MirarIconos(l);
             foreach (var b in Barras) { var esta = b; Registro.Medir("acomodar la barra", delegate { esta.Actualizar(l); }, 20); }
             Reservar();                 // recién ahora se sabe cuánto mide cada barra
             Registro.Medir("mirar dónde está cada ventana", delegate { Escenas.Mirar(this, abiertas); }, 20);
