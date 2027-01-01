@@ -111,7 +111,7 @@ namespace Shoreglass
                 mango = Ui.SinFoco(this, delegate { if (!cerrada) { Ubicar(); Animar(); lienzo.InvalidateVisual(); } }, delegate { return tAlto == 0 ? null : new[] { Px(caben + tLado * 2), Px(tTecho + tAlto + tMargen) }; });
                 Rueda.Atender(mango, delegate { return mon; }, delegate(int v) { if (foco < 0 || piezas[foco].T != Tipo.Sistema) return false; Sonido.Mover(v > 0 ? 2 : -2); return true; });
             };
-            Closed += delegate { cerrada = true; Lugar.Pedir(mango, mon, 0); CerrarAbierto(); foreach (var g in listos.Values.ToList()) Olvidar(g); CompositionTarget.Rendering -= Cuadro; };
+            Closed += delegate { cerrada = true; Lugar.Pedir(mango, mon, 0); CerrarAbierto(); foreach (var g in listos.Values.ToList()) Olvidar(g); if (Globo != null) Globo.Tirar(); CompositionTarget.Rendering -= Cuadro; };
             MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
                 Apretar();
@@ -408,6 +408,18 @@ namespace Shoreglass
 
         bool EnPantalla { get { return Visible_ || baja.Y < Fuera; } }
         double Fuera { get { return tAlto + tMargen + M(8); } }
+
+        internal GloboVolumen Globo { get; private set; }
+
+        internal void VerVolumen(int v)
+        {
+            if (cerrada) return;
+            if (Globo == null) Globo = new GloboVolumen(Monitor, PisoDeCartel);
+            Globo.Ver(PisoDeCartel, v);
+        }
+
+        // Hasta dónde baja un cartel: arriba de la barra si está a la vista, o cerca del borde.
+        internal double PisoDeCartel { get { return Visible_ ? zona.Arr - 12 * Monitor.Factor : mon.Aba - 56 * Monitor.Factor; } }
 
         internal void Reparar() { if (cerrada) return; Blindaje.Volver(this, mango); Ubicar(); Animar(); }
 
@@ -748,6 +760,7 @@ namespace Shoreglass
                 Nuevo(t, Centro(p), Piso).Preparar();
                 return true;
             }
+            if (Globo == null) { Globo = new GloboVolumen(Monitor, PisoDeCartel); Globo.Preparar(); return true; }
             return false;
         }
 

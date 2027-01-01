@@ -461,7 +461,7 @@ namespace Shoreglass
         void Redibujar() { foreach (var b in Barras) b.Redibujar(); }
 
         // Para cambiar de versión sin que te enteres: nada abierto, el mouse lejos y ningún juego en pantalla completa.
-        bool Libre { get { return (Nucleo == null || !Nucleo.Prendida || Nucleo.Libre) && !Capturas.Ocupada && Globo == null && !Todas.Abierta && !Escenas.Ocupada && !Ui.MenuAbierto && Barras.Count > 0 && Barras.All(b => b.Tranquila) && !Portapapeles.Abierto; } }
+        bool Libre { get { return (Nucleo == null || !Nucleo.Prendida || Nucleo.Libre) && !Capturas.Ocupada && Globos.Count == 0 && !Todas.Abierta && !Escenas.Ocupada && !Ui.MenuAbierto && Barras.Count > 0 && Barras.All(b => b.Tranquila) && !Portapapeles.Abierto; } }
 
         internal void LeerBateria()
         {
@@ -759,7 +759,8 @@ namespace Shoreglass
 
         // ---------- volumen con el teclado ----------
 
-        internal GloboVolumen Globo;
+        // Lo que aparece solo sale en todos los monitores: no se apunta con el mouse, así que no hay forma de saber cuál estás mirando.
+        internal List<GloboVolumen> Globos { get { return Barras.Select(b => b.Globo).Where(g => g != null && g.Presente).ToList(); } }
         DateTime ultimaTecla = DateTime.MinValue;
 
         internal void VolumenPorTecla(int q)
@@ -772,14 +773,8 @@ namespace Shoreglass
         void VerVolumen(int v)
         {
             Volumen = v; Redibujar();
-            if (Barras.Any(b => b.Abierto is PanelSonido)) return;             // ya se ve ahí
-            var en = Donde();
-            if (en == null || v < 0) return;
-            if (Globo != null && !Globo.Yendose && Globo.Donde.Igual(en.Monitor)) { Globo.Mostrar(v); return; }
-            if (Globo != null && !Globo.Yendose) Globo.Close();
-            Globo = new GloboVolumen(en.Monitor, en.Visible_ ? en.Zona.Arr - 12 * en.Monitor.Factor : en.Monitor.Total.Aba - 56 * en.Monitor.Factor, v);
-            var este = Globo; este.Closed += delegate { if (Globo == este) Globo = null; };        // si quedara anotado, Shoreglass se creería ocupada y no se actualizaría más
-            Globo.Show();
+            if (v < 0) return;
+            foreach (var b in Barras.ToList()) if (!(b.Abierto is PanelSonido)) b.VerVolumen(v);             // con el panel abierto, en ese monitor ya se ve ahí
         }
 
         // La barra de la pantalla donde está el mouse.

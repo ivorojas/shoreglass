@@ -496,7 +496,8 @@ namespace Shoreglass
     public class CartelDeEscena : Panel_
     {
         const double An = 484, Al = 88;
-        internal static CartelDeEscena Vivo;
+        internal static readonly List<CartelDeEscena> Vivos = new List<CartelDeEscena>();          // uno por monitor
+        internal static CartelDeEscena Vivo { get { return Vivos.FirstOrDefault(); } }
         readonly Jefe jefe;
         readonly Escenas.Marcha m;
         readonly Mapa mapa;
@@ -532,11 +533,11 @@ namespace Shoreglass
             Poner(d);
 
             mapa.Viajar(m, Escenas.LeerMonitores());
-            m.Cambio = Contar;
+            m.Cambio += Contar;
             Contar();
             reloj.Tick += delegate { if (IsMouseOver && DateTime.Now < tope.AddSeconds(20)) return; if (DateTime.Now > hasta) Close(); };
             Loaded += delegate { reloj.Start(); };
-            Closing += delegate { cerrado = true; reloj.Stop(); if (Vivo == this) Vivo = null; };
+            Closing += delegate { cerrado = true; reloj.Stop(); m.Cambio -= Contar; Vivos.Remove(this); };
         }
 
         void Contar()
@@ -565,9 +566,16 @@ namespace Shoreglass
         internal void Volver()
         {
             if (deshecho) return;
-            deshecho = true;
             bool abrio = m.Antes.Nuevas.Count > 0 || m.Abriendo.Count > 0;
+            deshecho = true;
+            foreach (var c in Vivos) if (c.m == m) c.deshecho = true;
             Escenas.Deshacer(jefe, m);
+            YaVolvio(abrio);
+            foreach (var c in Vivos.ToList()) if (c != this && c.m == m) c.YaVolvio(abrio);
+        }
+
+        void YaVolvio(bool abrio)
+        {
             titulo.Text = Tr.E("Como estaba antes", "Back as it was");
             detalle.Text = abrio ? Tr.E("Lo que se abrió quedó minimizado", "What was opened is now minimized") : Tr.E("Cada cosa volvió a su lugar", "Everything went back to its place");
             foreach (var t in new[] { titulo, detalle }) t.BeginAnimation(OpacityProperty, Ui.Suave(0, 1, 200));
@@ -585,13 +593,15 @@ namespace Shoreglass
 
         internal static void Usar(Jefe j, Escena e, IntPtr frente)
         {
-            if (Vivo != null) Vivo.Close();
+            foreach (var v in Vivos.ToList()) v.Close();
+            Vivos.Clear();
             var m = Escenas.Aplicar(j, e, frente);
-            var en = j.Donde();
-            if (en == null) return;
-            var c = new CartelDeEscena(j, en.Monitor, en.Visible_ ? en.Zona.Arr - 12 * en.Monitor.Factor : en.Monitor.Total.Aba - 56 * en.Monitor.Factor, m);
-            Vivo = c;
-            c.Show();
+            foreach (var en in j.Barras.ToList())
+            {
+                var c = new CartelDeEscena(j, en.Monitor, en.PisoDeCartel, m);
+                Vivos.Add(c);
+                c.Show();
+            }
         }
 
         // Win+F5 a Win+F8. Si en ese lugar todavía no hay ninguna, abre el panel para guardarla.

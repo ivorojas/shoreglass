@@ -65,9 +65,7 @@ namespace Shoreglass
         public void Timer(int minutos)
         {
             Cuenta.Poner(minutos);
-            var m = Nativo.LeerMouse();
-            var i = Islas.FirstOrDefault(z => m.X >= z.Pant.Total.Izq && m.X < z.Pant.Total.Der && m.Y >= z.Pant.Total.Arr && m.Y < z.Pant.Total.Aba) ?? Isla;
-            if (i != null) i.Asomar(3000);
+            foreach (var i in Islas) i.Asomar(3000);
         }
 
         // ---------- las pantallas ----------
