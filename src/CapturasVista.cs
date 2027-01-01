@@ -958,8 +958,7 @@ namespace Shoreglass
             Ui.Raya(m);
             Ui.Opcion(m, Tr.E("Tamaño original", "Original size"), delegate { double n = Math.Log(1 / meta) / Math.Log(1.12); if (Math.Abs(n) > 0.001) Agrandar(n); });
             Ui.Opcion(m, claro < 1 ? Tr.E("Sacar la transparencia", "Remove transparency") : Tr.E("Medio transparente", "Half transparent"), delegate { Aclarar(claro < 1 ? 8 : -5); });
-            Ui.Raya(m);
-            Ui.Opcion(m, Tr.E("Cerrar", "Close"), Close);
+            Ui.Final(m, Tr.E("Cerrar", "Close"), Close);
             m.Closed += delegate { MenuDe = false; };
             MenuDe = true;
             m.PlacementTarget = this; m.IsOpen = true;

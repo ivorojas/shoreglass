@@ -145,6 +145,14 @@ namespace Shoreglass
 
         public static void Raya(ContextMenu m) { m.Items.Add(new Separator { Style = (Style)r["Raya"] }); }
 
+        // Así terminan todos los menús de clic derecho, siempre en el mismo orden: el Administrador de tareas y abajo de todo, si hay algo para cerrar, cerrarlo.
+        public static void Final(ContextMenu m, string cerrar = null, Action a = null)
+        {
+            Raya(m);
+            Opcion(m, Tr.E("Administrador de tareas", "Task Manager"), delegate { Apps.Abrir("taskmgr.exe"); });
+            if (cerrar != null) Opcion(m, cerrar, a);
+        }
+
         public static readonly ResourceDictionary r = (ResourceDictionary)XamlReader.Parse(@"
 <ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
  <Style x:Key='Menu' TargetType='ContextMenu'>

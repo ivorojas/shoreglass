@@ -1116,13 +1116,6 @@ namespace Shoreglass
             jefe.Pronto();
         }
 
-        // En todos los menús de la barra, siempre último: es el que queda más cerca del mouse. No hay que buscar un lugar vacío para encontrarlo.
-        static void Final(ContextMenu m)
-        {
-            Ui.Raya(m);
-            Ui.Opcion(m, Tr.E("Administrador de tareas", "Task Manager"), delegate { Apps.Abrir("taskmgr.exe"); });
-        }
-
         // Como en Windows: en una app, solo lo de esa app; en el resto de la barra, lo de la barra.
         internal void Menu(Programa a, Tipo donde = Tipo.App)
         {
@@ -1144,13 +1137,11 @@ namespace Shoreglass
                 }
                 Ui.Opcion(m, a.Ventanas.Count > 0 ? Tr.E("Abrir otra ventana", "Open another window") : Tr.E("Abrir", "Open"), delegate { Apps.Lanzar(a); });
                 Ui.Opcion(m, a.Fijado ? Tr.E("Desfijar de la barra", "Unpin from the bar") : Tr.E("Fijar en la barra", "Pin to the bar"), delegate { jefe.Fijar(a); });
-                if (a.Ventanas.Count > 0)
-                    Ui.Opcion(m, a.Ventanas.Count == 1 ? Tr.E("Cerrar ventana", "Close window") : Tr.E("Cerrar todas las ventanas", "Close all windows"), delegate
-                    {
-                        foreach (IntPtr v in a.Ventanas) Nativo.Cerrar(v);
-                        jefe.Pronto();
-                    });
-                Final(m);
+                Ui.Final(m, a.Ventanas.Count == 0 ? null : a.Ventanas.Count == 1 ? Tr.E("Cerrar ventana", "Close window") : Tr.E("Cerrar todas las ventanas", "Close all windows"), delegate
+                {
+                    foreach (IntPtr v in a.Ventanas) Nativo.Cerrar(v);
+                    jefe.Pronto();
+                });
                 Desplegar(m, p);
                 return;
             }
@@ -1168,7 +1159,7 @@ namespace Shoreglass
             Ui.Opcion(m, Tr.E("Mostrar el escritorio", "Show desktop"), Apps.Escritorio);
             Ui.Raya(m);
             Ui.Opcion(m, Tr.E("Ajustes de Shoreglass", "Shoreglass settings"), delegate { AbrirPanel(Tipo.Ajustes); });
-            Final(m);
+            Ui.Final(m);
             Desplegar(m, p);
         }
 
@@ -1187,9 +1178,7 @@ namespace Shoreglass
                 Ui.Raya(m);
                 foreach (int min in new[] { 5, 10, 25, 60 }) { int q = min; Ui.Opcion(m, Tr.E("Timer de ", "") + (q == 60 ? Tr.E("una hora", "1 hour timer") : q + Tr.E(" minutos", " minute timer")), delegate { jefe.Nucleo.Timer(q); }); }
             }
-            Ui.Raya(m);
-            Ui.Opcion(m, Tr.E("Cerrar Shoreglass", "Quit Shoreglass"), delegate { Application.Current.Shutdown(); });
-            Final(m);
+            Ui.Final(m, Tr.E("Cerrar Shoreglass", "Quit Shoreglass"), delegate { Application.Current.Shutdown(); });
             Desplegar(m);
         }
 
@@ -1206,7 +1195,7 @@ namespace Shoreglass
             }
             Ui.Raya(m);
             Ui.Opcion(m, Tr.E("Configurar idiomas", "Language settings"), delegate { Apps.Abrir("ms-settings:regionlanguage"); });
-            Final(m);
+            Ui.Final(m);
             Desplegar(m, piezas.FirstOrDefault(z => z.T == Tipo.Idioma));
         }
 

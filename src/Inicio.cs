@@ -304,6 +304,7 @@ namespace Shoreglass
             Ui.Opcion(m, en ? Tr.E("Quitar de anclados", "Unpin") : Tr.E("Anclar arriba", "Pin to top"), delegate { jefe.Ajustes.Anclar(a); Llenar(); });
             bool barra = jefe.Ajustes.Fijados.Any(z => z.EsEl(a));
             Ui.Opcion(m, barra ? Tr.E("Desfijar de la barra", "Unpin from the bar") : Tr.E("Fijar en la barra", "Pin to the bar"), delegate { jefe.Fijar(new Programa { Id = a.Id, Exe = a.Exe, Abrir = a.Abrir, Nombre = a.Nombre, Fijado = barra }); });
+            Ui.Final(m);
             m.PlacementTarget = this; m.Placement = PlacementMode.MousePoint;
             m.IsOpen = true;
         }
